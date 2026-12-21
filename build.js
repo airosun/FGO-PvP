@@ -35,3 +35,7 @@ for (const [k, v] of Object.entries(parts)) { if (!t.includes(k)) throw new Erro
 fs.mkdirSync(path.join(__dirname, 'public'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'public', 'index.html'), t);
 console.log('public/index.html', t.length, 'bytes');
+// Icon tracker page (and the image list it was built from)
+const IR = require('./tools/icon-report.js');
+fs.writeFileSync(path.join(__dirname, 'public', 'art.json'), JSON.stringify(ART));
+fs.writeFileSync(path.join(__dirname, 'public', 'icons.html'), IR.page(IR.report(ART), { site: true }));
