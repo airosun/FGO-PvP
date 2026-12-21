@@ -1419,7 +1419,7 @@ function renderSetup() {
     <div class="opt-row"><button class="toggle" data-act="toggle-seals" role="switch" aria-checked="${app.opts.seals}"><span class="knob" aria-hidden="true"></span><span><b>Command Seals</b> ${app.opts.seals ? 'on' : 'off'}</span></button><span class="hint">Once per game, each player can fully heal a servant or give one +100% NP, on the field or in reserve.</span></div>
     <div class="row"><button class="primary" data-act="start-draft">Start the draft</button><button data-act="quick">Quick start with random teams</button><button data-act="browse-open">Browse servants &amp; kits</button>${ONLINE ? '<button data-act="net-home">Back to online play</button>' : ''}</div>
     <details class="affchart"><summary>Class affinity chart</summary>${affinityChart()}</details>
-    <dl class="rules"><div><dt>Damage</dt><dd>ATK × card value × class multiplier × class and attribute affinity × buffs. Advantage 2×, disadvantage 0.5×; Berserkers deal 1.5× and take 2×.</dd></div>
+    <dl class="rules"><div><dt>Damage</dt><dd>ATK ÷ 5 (FGO ATK ÷ 500) × card value × class multiplier × class and attribute affinity × buffs. Advantage 2×, disadvantage 0.5×; Berserkers deal 1.5× and take 2×.</dd></div>
     <div><dt>NP gauge</dt><dd>NP Charge ATK × card NP value per hit, plus NP Charge DEF per hit taken. AoE NPs earn gauge from every target.</dd></div>
     <div><dt>NP level</dt><dd>3★ and below fire at NP5, 4★ and 5★ at NP1.</dd></div>
     <div><dt>Turn limit</dt><dd>${E.CFG.turnLimit} turns, then most servants left; if tied, the higher average HP % across surviving servants.</dd></div></dl></div>`;

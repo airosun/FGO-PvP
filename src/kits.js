@@ -1,5 +1,6 @@
 // Structured kits, one per servant, in the order the owner sends them in ("sets").
-// Flat numbers are stored PvP-scaled: HP, heals, Guts and Burn are FGO's value ÷10; flat damage and damage cut are ÷20. Percentages are exact.
+// Flat numbers are stored PvP-scaled. HP, heals, Guts, HP regen and Max HP are FGO's value ÷10. Damage is ATK ÷500, so flat damage,
+// damage cut and Burn/Poison/Curse are scaled to match it: flat damage and damage cut ÷100, damage over time ÷50. Percentages are exact.
 // NP damage is the value the servant uses in game (NP5 for 3★ and below, NP1 for 4★ and 5★). v5 / p5 = value at 500% overcharge; the steps between are even.
 // art = the skill icon's file name in public/images/skillIcons (any image type). Until that file exists, a drawn icon stands in.
 // Effect helpers ---------------------------------------------------------------
@@ -30,7 +31,7 @@ const KITS = {
       sk('Eight Proposals While Shipboard A', 'Startnp', 5, [NP('allies', 10), AL('debuffRes', 20, 3)]),
       sk('Hero of the Reformation A', 'Artsup', 5, [AL('arts', 20, 3), STARS(15)]),
     ],
-    pas: [...pas('Magic Resistance C', ['debuffRes', 15]), ...pas('Riding A+', ['quick', 11]), ...pas('Divinity B-', ['dmgPlus', 8.5])],
+    pas: [...pas('Magic Resistance C', ['debuffRes', 15]), ...pas('Riding A+', ['quick', 11]), ...pas('Divinity B-', ['dmgPlus', 1.7])],
   },
   212: { // Napoléon
     np: { n: "Arc de Triomphe de l'Étoile", tgt: 'all', dmg: 400, special: { v: 150, v5: 200, vs: 'Divinity' }, pre: [S('ignoreDef', 1, 1)], post: [STARS(20)] },
@@ -48,25 +49,25 @@ const KITS = {
       sk('Dragonkind Modification EX', 'Busterup', 6, [S('buster', 50, 3, { n: 3 }), { k: 'guts', to: 'self', hp: 100, t: 3, n: 1 }]),
       sk('Crystallized Wisdom EX', 'Critgen', 5, [OA('starDrop', 100, 1), OA('debuffImmune', 1, 1), OA('npDmg', 20, 3), NP('ally', 30)]),
     ],
-    pas: [...pas('Magic Resistance A', ['debuffRes', 20]), ...pas('Riding A', ['quick', 10]), ...pas('Divinity B', ['dmgPlus', 8.75])],
+    pas: [...pas('Magic Resistance A', ['debuffRes', 20]), ...pas('Riding A', ['quick', 10]), ...pas('Divinity B', ['dmgPlus', 1.75])],
   },
   214: { // Valkyrie
     np: { n: 'Ragnarök Lífþrasir', tgt: 'all', dmg: 600, pre: [S('sureHit', 1, 1)], oc: [{ k: 'death', to: 'enemies', p: 50, p5: 100, cond: 'Demonic' }] },
     sk: [
       sk('Primeval Rune', 'Quickup', 6, [S('quick', 30, 3), S('npDmg', 20, 3)]),
-      sk('Swan Formation A++', 'Evade', 6, [S('evade', 1, 3, { n: 1 }), S('debuffImmune', 1, 3, { n: 1 }), S('dmgCut', 50, 3, { n: 3 }), NP('self', 30), AL('atk', 20, 3, { cond: 'Valkyrie' })]),
+      sk('Swan Formation A++', 'Evade', 6, [S('evade', 1, 3, { n: 1 }), S('debuffImmune', 1, 3, { n: 1 }), S('dmgCut', 10, 3, { n: 3 }), NP('self', 30), AL('atk', 20, 3, { cond: 'Valkyrie' })]),
       sk('Fateweaver B', 'Npturn', 7, [S('npRegen', 10, 3), S('hpRegen', 100, 3), S('starRegen', 10, 3)]),
     ],
-    pas: [...pas('Magic Resistance B', ['debuffRes', 17.5]), ...pas('Divinity A', ['dmgPlus', 10])],
+    pas: [...pas('Magic Resistance B', ['debuffRes', 17.5]), ...pas('Divinity A', ['dmgPlus', 2])],
   },
   215: { // Scáthach-Skaði
-    np: { n: 'Gate of Skye', tgt: 'none', post: [AL('atk', 20, 5), AL('critDmg', 50, 5, { n: 3 }), AL('evade', 1, 3, { n: 1 }), AL('deathImmune', 1, 3, { n: 1 })], oc: [AL('dmgCut', 25, 3, { v5: 75 })] },
+    np: { n: 'Gate of Skye', tgt: 'none', post: [AL('atk', 20, 5), AL('critDmg', 50, 5, { n: 3 }), AL('evade', 1, 3, { n: 1 }), AL('deathImmune', 1, 3, { n: 1 })], oc: [AL('dmgCut', 5, 3, { v5: 15 })] },
     sk: [
       sk('Primeval Rune', 'Quickup', 6, [OA('quick', 50, 3), OA('critDmg', 100, 3, { cards: ['Q'] })]),
       sk('Shivering Blizzard B', 'Defdown', 6, [EA('def', -30, 3), EA('critRate', -30, 3)]),
       sk("Allfather's Wisdom B+", 'Startnp', 6, [NP('ally', 50)]),
     ],
-    pas: [...pas('Territory Creation EX', ['arts', 12]), ...pas('Item Construction A', ['debuffSuccess', 10]), ...pas("Goddess' Essence A", ['dmgPlus', 12.5], ['debuffRes', 25])],
+    pas: [...pas('Territory Creation EX', ['arts', 12]), ...pas('Item Construction A', ['debuffSuccess', 10]), ...pas("Goddess' Essence A", ['dmgPlus', 2.5], ['debuffRes', 25])],
   },
   216: { // Jeanne d'Arc (Archer)
     np: { n: "Des Océans d'Allégresse", tgt: 'all', dmg: 600, special: { v: 150, v5: 200, vs: 'Chaotic' }, post: [NP('allies', 10)], oc: [S('starRegen', 10, 3, { v5: 30 })] },
@@ -98,10 +99,10 @@ const KITS = {
     pas: [...pas('Presence Concealment C-', ['starDrop', 5.5]), ...pas('Independent Action A+', ['critDmg', 11]), ...pas('Riding A+', ['quick', 11])],
   },
   219: { // Jeanne d'Arc (Alter) (Berserker)
-    np: { n: 'Völkermord Feuerdrache', tgt: 'one', dmg: 600, oc: [BURN('enemy', 300, 3, { v5: 500 })] },
+    np: { n: 'Völkermord Feuerdrache', tgt: 'one', dmg: 600, oc: [BURN('enemy', 60, 3, { v5: 100 })] },
     sk: [
       sk('Schwarzwald Falke B', 'Evade', 6, [S('trigger', 1, 3, { on: 'turnEnd', label: 'Regeneration (Evade each turn)', eff: [S('evade', 1, 1, { n: 1 })] }), S('npGain', 30, 3)]),
-      sk('Fallen Witch A+', 'Attackup', 5, [S('atk', 20, 3), S('trigger', 1, 3, { p: 500, on: 'cardAfter', label: 'Debuff On Attack (Burn)', eff: [BURN('enemy', 50, 3)] })]),
+      sk('Fallen Witch A+', 'Attackup', 5, [S('atk', 20, 3), S('trigger', 1, 3, { p: 500, on: 'cardAfter', label: 'Debuff On Attack (Burn)', eff: [BURN('enemy', 10, 3)] })]),
       sk('Meurs Où tu Dois EX', 'Busterup', 6, [S('buster', 20, 1), NP('self', 20), { k: 'selfDmg', v: 100, nonlethal: true }]),
     ],
     pas: pas('Mad Enhancement EX', ['buster', 12]),

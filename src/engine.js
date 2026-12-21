@@ -3,6 +3,8 @@
 'use strict';
 
 const CFG = {
+  // Damage uses ATK ÷ 500 of the FGO value: the roster stores ATK ÷ 100 (what the game shows), times this.
+  atkScale: 0.2,
   costCap: 65, max5: 2, picks: 6, /* fitRoster lowers this while the roster is too small for two teams of six */ turnLimit: 20, np5MaxRarity: 3,
   cost: { 5: 16, 4: 12, 3: 7, 2: 4, 1: 3, 0: 4 },
   // Class affinity uses FGO's chart at full strength (affScale 1). Lower values pull it toward neutral.
@@ -220,7 +222,7 @@ function creditSupport(g, u, t, dmg) {
 function creditBlock(g, u, np) {
   const by = g._blockBy; g._blockBy = null;
   if (!g.stats || by == null || !g.stats[by]) return;
-  g.stats[by].prevented += u.d.atk * (np ? 4 : 1);
+  g.stats[by].prevented += dmgAtk(u) * (np ? 4 : 1);
 }
 function statNp(g, u, d) { const me = g.stats[u.uid]; if (!me) return; if (d > 0) me.npGain += d; else me.npLost += -d; }
 // New buffs and debuffs since the last look are counted once each (passives don't count).
@@ -1664,10 +1666,10 @@ function attackCard(g, u, t, color, a, tag) {
   // The Buster-first bonus is added after card buffs; an Extra Attack multiplies the lot by 2 (3.5 with a colour chain).
   const cardPart = (pl.bonus.B ? CFG.busterFirst : 0) + (color === 'EX' ? 1 : CFG.cardVal[color][slot]) * cardFactor(cardUp - cardRes);
   const extraMult = color === 'EX' ? (pl.chain ? CFG.extraBrave : CFG.extraVal) : 1;
-  let dmg = u.d.atk * cardPart * extraMult * classAtk(u) * classMult(u, t) * attrMult(u, t) * atkFactor(atkUp, def)
+  let dmg = dmgAtk(u) * cardPart * extraMult * classAtk(u) * classMult(u, t) * attrMult(u, t) * atkFactor(atkUp, def)
     * (crit ? 2 : 1) * powerFactor(u, t, crit ? critDmgFor(u, t, color) + sumStat(t, 'critDmgTaken') : 0) * rnd;
   dmg += sumStat(u, 'dmgPlus') + sumStat(t, 'dmgTakenPlus');
-  if (pl.chain === 'B' && color === 'B') dmg += u.d.atk * CFG.busterChainAtk;
+  if (pl.chain === 'B' && color === 'B') dmg += dmgAtk(u) * CFG.busterChainAtk;
   if (a.aoeHalf) dmg *= 0.5; // a card that hits every enemy deals half to each
   const cut = has(u, 'ignoreDmgCut') ? 0 : sumStat(t, 'dmgCut');
   if (cut) { dmg -= cut; consumeAllUses(t, 'dmgCut'); }
@@ -1711,6 +1713,7 @@ function critDmgFor(u, t, color) {
   return sumStat(u, 'critDmg', t) - off.reduce((a, b) => a + b.v, 0);
 }
 // ---- Pieces of FGO's damage formula, with its caps
+function dmgAtk(u) { return u.d.atk * CFG.atkScale; }
 const classAtk = u => CFG.classAtk[u.cls] || 1;
 const cardFactor = mod => Math.max(0, 1 + Math.min(400, mod) / 100);
 const atkFactor = (up, def) => Math.max(0, 1 + (Math.min(400, up) - Math.min(100, def)) / 100);
@@ -1794,7 +1797,7 @@ function counterAttack(g, u, t) {
   log(g, `${u.name} counters with ${np.n}!`, 'np'); fx(g, { t: 'act', uid: u.uid, color: letter, np: true, label: np.n });
   const def = defMod(u, t, false);
   const rnd = CFG.dmgRandom[0] + g.rng() * (CFG.dmgRandom[1] - CFG.dmgRandom[0]);
-  let dmg = u.d.atk * (np.dmg / 100) * CFG.npBase[np.card] * classAtk(u) * classMult(u, t) * attrMult(u, t) * atkFactor(sumStat(u, 'atk'), def)
+  let dmg = dmgAtk(u) * (np.dmg / 100) * CFG.npBase[np.card] * classAtk(u) * classMult(u, t) * attrMult(u, t) * atkFactor(sumStat(u, 'atk'), def)
     * cardFactor(sumStat(u, CARD_STAT[letter]) - sumStat(t, { B: 'busterRes', A: 'artsRes', Q: 'quickRes' }[letter]))
     * powerFactor(u, t, sumStat(u, 'npDmg')) * Math.max(0.1, 1 - sumStat(t, 'npDmgRes') / 100) * rnd;
   dmg += sumStat(u, 'dmgPlus') + sumStat(t, 'dmgTakenPlus');
@@ -1887,7 +1890,7 @@ function execNP(g, u, a, tag) {
       if (np.selfStack) npSpecial *= 1 + np.selfStack.per * Math.min(np.selfStack.max, markCount(u, np.selfStack.mark)) / 100; // e.g. Chloe: +10% per Manuscript Complete, up to 10
       const rnd = CFG.dmgRandom[0] + g.rng() * (CFG.dmgRandom[1] - CFG.dmgRandom[0]);
  const npPct = (aoe && aoe.dmg ? aoe.dmg : single && single.dmg ? single.dmg : np.dmg) + (np.affectionDmg ? np.affectionDmg * Math.max(0, affLevel(u) - 1) : 0) + (np.ocDmg ? np.ocDmg.v + (np.ocDmg.v5 - np.ocDmg.v) * (oc - 1) / 4 : 0) + (np.lowHp ? np.lowHp * (1 - u.hp / maxHp(u)) : 0);
-      let dmg = u.d.atk * (npPct / 100) * CFG.npBase[color] * classAtk(u) * classMult(u, t) * attrMult(u, t)
+      let dmg = dmgAtk(u) * (npPct / 100) * CFG.npBase[color] * classAtk(u) * classMult(u, t) * attrMult(u, t)
         * atkFactor(sumStat(u, 'atk'), def) * cardFactor(cardUp - cardRes)
         * powerFactor(u, t, sumStat(u, 'npDmg')) * npSpecial * Math.max(0.1, 1 - sumStat(t, 'npDmgRes') / 100) * rnd;
       dmg += sumStat(u, 'dmgPlus') + sumStat(t, 'dmgTakenPlus');
