@@ -19,7 +19,7 @@ const FLAG = {
 const CTRL = { stun: 'Stun', charm: 'Charm', bind: 'Bind', petrify: 'Petrify', sleep: 'Sleep', pigify: 'Pigify', skillSeal: 'Skill Seal', npSeal: 'NP Seal', terror: 'Terror' };
 const DOT = { burn: 'Burn', poison: 'Poison', curse: 'Curse' };
 const WHO = { self: 'self', ally: 'one ally', allies: 'all allies', others: 'other allies', enemy: 'one enemy', enemies: 'all enemies', firstOther: 'the first other ally on your field', lastOther: 'the last other ally on your field', lowestHpAlly: 'the ally with the lowest HP %', randomAlly: 'one random ally', alliesBut: 'every other ally on the field (this servant included)' };
-const CAT = { buff: 'buffs', debuff: 'debuffs', dmgUp: 'damage-boosting buffs', defUp: 'defensive buffs', atkUp: 'ATK buffs', cardUp: 'card buffs', critUp: 'critical buffs',
+const CAT = { buff: 'buffs', debuff: 'debuffs', dmgUp: 'damage-boosting buffs', offensive: 'offensive buffs', defUp: 'defensive buffs', atkUp: 'ATK buffs', cardUp: 'card buffs', critUp: 'critical buffs',
   sureHit: 'Sure Hit', mental: 'mental debuffs', defDown: 'DEF-down debuffs', atkDown: 'ATK-down debuffs', skillSeal: 'Skill Seal', pigify: 'Pigify', terror: 'Terror', immobilize: 'immobilizing debuffs', burn: 'Burn', poison: 'Poison', curse: 'Curse', charm: 'Charm', stun: 'Stun', evade: 'Evade', invincible: 'Invincible', taunt: 'Taunt', guts: 'Guts' };
 const FIELDN = { Shore: 'Waterside' };
 const STATUSW = { invincible: 'Invincible', evade: 'Evade', guts: 'Guts', burn: 'Burn', poison: 'Poison', curse: 'Curse', charm: 'Charm', stun: 'Stun', taunt: 'Taunt' };
@@ -73,7 +73,7 @@ function conds(e) {
   if (e.condStatus) c.push(`only on ${e.condStatus.map(x => STATUSADJ[x] || x).join(' or ')} targets`);
   if (e.whileHas) c.push(`only while ${STATUSW[e.whileHas] || e.whileHas} is active`);
   if (e.stackLimit) c.push(`stacks up to ${e.stackLimit.n}×`);
-  if (e.p != null && e.p < 100) c.push(`${num(e.p)}% chance`);
+  if (e.p != null && e.p < 100 && e.k !== 'death') c.push(`${num(e.p)}% chance`);
   return c;
 }
 // value with overcharge range, e.g. "+20% (up to +40% at max overcharge)"
@@ -89,9 +89,10 @@ function buffWhat(e) {
     if (e.perMark) return `${PCT[s]} +${num(e.perMark.add)}% per ${e.perMark.mark === 2386 || !e.perMark.name ? 'Growth' : String(e.perMark.name).replace(/^Buff /, '')} stack${e.perMark.max ? ` (up to ${e.perMark.max})` : ''}` + (v ? ` (plus ${sign(v)}%)` : '');
     if (e.perField) return `${PCT[s]} +${num(e.perField.add)}% for each ${e.perField.trait === 'Servant' ? 'enemy' : e.perField.trait} on the field${e.perField.who === 'enemies' ? '' : ' (both sides)'}` + (v ? ` (plus ${sign(v)}%)` : '');
     if (e.label === 'Bewitchment' || e.label === 'Electric Erosion') return `${e.label} (${PCT[s]} ${sign(v)}%)`;
+    const cardTxt = e.s === 'critDmg' && e.cards ? ` with ${e.cards.map(c => ({ Q: 'Quick', A: 'Arts', B: 'Buster' })[c]).join('/')} cards` : '';
     const vsTxt = e.vs ? ` against ${tname(e.vs).replace(/^Man Attribute$/, 'Man-attribute')} enemies` : e.statusAny ? ` against ${e.statusAny.map(x => STATUSADJ[x] || x).join(' or ')} enemies` : '';
     if (e.label === "Enshrined Deity's Anger") return `Enshrined Deity's Anger (${PCT[s]} ${sign(v)}%)`;
-    return `${PCT[s]} ${sign(v)}%${vsTxt}` + ocRange(e, v, 'v5', x => sign(x) + '%');
+    return `${PCT[s]} ${sign(v)}%${cardTxt}${vsTxt}` + ocRange(e, v, 'v5', x => sign(x) + '%');
   }
   if (FLAG[s]) return FLAG[s];
   switch (s) {
@@ -142,7 +143,7 @@ function buffWhat(e) {
     case 'maxHp': return `Max HP ${sign(v)}` + ocRange(e, v, 'v5', sign);
     case 'hpRegen': return `Restore ${num(v)} HP each turn` + ocRange(e, v, 'v5', num);
     case 'npRegen': return `NP +${num(v)}% each turn`;
-    case 'starRegen': return `Gain ${num(v)} stars each turn`;
+    case 'starRegen': return `Gain ${num(v)} stars each turn` + ocRange(e, v, 'v5', num);
     case 'ocUp': return `Next NP overcharge +${num(v * 100)}%`;
     case 'busterAtkNp': return `NP +${num(v)}% each time this servant attacks with a Buster card`;
     case 'npOnBurnHit': return `NP +${num(v)}% per hit on a Burned enemy`;
@@ -159,7 +160,7 @@ function buffWhat(e) {
     case 'trait': if (e.marks && e.marks.includes(2885)) return 'Magic Bullet (max 20). Each Quick/Arts/Buster attack spends 1 for ATK +50% on that attack; the Extra Attack spends all of them, +50% each';
     case 'trait': return e.label && !/^Apply Trait/.test(e.label) ? `${e.label} stack` : `Gains the ${e.trait} trait`;
     case 'classRel': {
-      const pvp = r => Math.round((1 + (r - 1) * 0.5) * 1000) / 1000; // the game halves FGO's class multipliers
+      const pvp = r => Math.round(r * 1000) / 1000;
       const parts = [];
       for (const row of Object.values(e.atk || {})) for (const [d, r] of Object.entries(row))
         parts.push(pvp(r[0]) > 1 ? `class advantage against ${d} (×${pvp(r[0])})` : pvp(r[0]) === 1 ? `neutral class matchup when attacking ${d}` : `class disadvantage against ${d} (×${pvp(r[0])})`);
@@ -226,6 +227,7 @@ function line0(e, ctx = {}) {
       return wrap(buffWhat(e));
     }
     case 'np': return wrap(`NP +${num(e.v)}%` + ocRange(e, e.v, 'v5', x => '+' + num(x) + '%'));
+    case 'oneOf': { const tot = e.opts.reduce((a, o) => a + o.w, 0); return { text: 'One of these at random:', sub: e.opts.flatMap(o => o.e.map(x => { const l = line(x); return l && { ...l, text: `${num(o.w / tot * 100)}%: ${l.text}` }; })).filter(Boolean) }; }
     case 'stars': if (e.v < 0) return { text: `Lose ${num(-e.v)} of your stars` };
       return wrap(`Gain ${num(e.v)} stars` + ocRange(e, e.v, 'v5', num));
     case 'heal': return wrap(e.pct ? `Restore ${num(e.pct)}% of max HP` : `Restore ${num(e.v)} HP` + ocRange(e, e.v, 'v5', num));
@@ -253,7 +255,7 @@ function line0(e, ctx = {}) {
     case 'dot': return wrap(`${DOT[e.kind] || e.kind}: ${num(e.v)} damage per turn` + ocRange(e, e.v, 'v5', num));
     case 'drain': return wrap(`NP −${num(e.v)}%`);
     case 'death': {
-      const r = wrap(`Instant death (${num(e.p)}% rate${e.p5 != null ? `, up to ${num(e.p5)}% at 500% overcharge` : ''}, times the target's death rate, usually 0.1%)`, []);
+      const r = wrap(`Instant death (${num(e.p)}% rate${e.p5 != null ? `, up to ${num(e.p5)}% at 500% overcharge` : ''}; multiplied by the target's own Death Rate)`, []);
       if (e.onKill) r.sub = e.onKill.map(x => line(x, { inTrigger: true })).map(x => ({ ...x, text: 'If it lands: ' + x.text }));
       return r;
     }
@@ -357,7 +359,7 @@ function describeKit(kit, d) {
   for (const p of kit.pas || []) {
     const e = Array.isArray(p) ? { k: 'buff', to: 'self', s: p[0], v: p[1] } : { k: 'buff', to: 'self', ...p };
     if (e.s === 'territory') { out.passives.push({ text: `Territory Defense: attack hits that land on an ally (not this servant) are held to ${num(e.v)} damage`, sub: [{ text: `${e.n} uses for the whole battle; blocked hits and Poison/Curse damage don't use one, and a revive doesn't refill them` }] }); continue; }
-    const l = line(e, { self: true }); if (l) out.passives.push(l); // hidden passives aren't listed
+    const l = line(e, { self: true }); if (l && e.from) l.text = `${e.from}: ${l.text}`; if (l) out.passives.push(l); // hidden passives aren't listed
   }
   const gender = d && d.gender;
   for (const sk of out.skills) { pronounLines(sk.lines, gender); for (const r of sk.ranks || []) pronounLines(r, gender); }

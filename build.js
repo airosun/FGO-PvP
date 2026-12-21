@@ -5,8 +5,25 @@ const path = require('path');
 const src = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
 let t = src('template.html');
 const kits = src('kits.js').replace("if (typeof module !== 'undefined') module.exports = { KITS };", 'window.KITS = KITS;');
+// Images found in public/images, listed by name so new uploads show up without code changes. Names ignore case, spaces and punctuation.
+const norm = x => x.toLowerCase().replace(/[^a-z0-9]/g, '');
+// Other names an uploaded file may have (the names used in the Fate/Duel repo work as they are)
+const ALIAS = { skillIcons: { npcharge: 'startnp', npdamageup: 'npdmg', defensedown: 'defdown', critdamageup: 'critdmg', npperturn: 'npturn', critup: 'critdmg', critabsorb: 'starabsorb' }, skillEffects: { criticalchanceperturn: 'starsperturn', npdamageup: 'npstrengthup' } };
+function images(dir, suffix = '') {
+  const at = path.join(__dirname, 'public', 'images', dir), out = {};
+  if (!fs.existsSync(at)) return out;
+  for (const f of fs.readdirSync(at).sort()) {
+    if (!/\.(webp|png|jpe?g|svg|gif)$/i.test(f)) continue;
+    let k = norm(f.replace(/\.[^.]+$/, '')); if (suffix && k.endsWith(suffix)) k = k.slice(0, -suffix.length);
+    k = (ALIAS[dir] && ALIAS[dir][k]) || k;
+    out[k] = `/images/${dir}/${encodeURIComponent(f).replace(/'/g, '%27')}`;
+  }
+  return out;
+}
+const ART = { skills: images('skillIcons', 'icon'), effects: images('skillEffects', 'icon'), classIcons: images('classIcons'), classCards: images('classCards'), fa: images('servantArt', 'fa'), icons: images('icons', 'icon') };
+for (const d of JSON.parse(src('roster.json'))) for (const [k, n] of [['fa', 'full art'], ['icons', 'icon']]) if (!ART[k][norm(d.art || '')]) console.warn(`${d.name}: no ${n} found`);
 const parts = {
-  __ROSTER__: src('roster.json'), __KITS__: kits, __ENGINE__: src('engine.js'), __ICONS__: src('icons.js'), __DESCRIBE__: src('describe.js'),
+  __ROSTER__: src('roster.json'), __KITS__: kits, __ENGINE__: src('engine.js'), __ICONS__: `window.ART = ${JSON.stringify(ART)};\n` + src('icons.js'), __DESCRIBE__: src('describe.js'),
   __SCENES__: src('scenes.js'), __ROLES__: src('roles.js'), __UI__: src('ui.js'),
 };
 // socket.io's client is served by the server itself

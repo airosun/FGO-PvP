@@ -3,7 +3,7 @@
 'use strict';
 
 const CFG = {
-  costCap: 65, max5: 2, picks: 6, turnLimit: 20, np5MaxRarity: 3,
+  costCap: 65, max5: 2, picks: 6, /* fitRoster lowers this while the roster is too small for two teams of six */ turnLimit: 20, np5MaxRarity: 3,
   cost: { 5: 16, 4: 12, 3: 7, 2: 4, 1: 3, 0: 4 },
   // Class affinity uses FGO's chart at full strength (affScale 1). Lower values pull it toward neutral.
   affScale: 1, attrAdv: 1.1, attrDis: 0.9,
@@ -127,10 +127,14 @@ function cloneGame(g, seed) {
 function costOf(d) { return CFG.cost[d.rar]; }
 function teamCost(ids, R) { return ids.reduce((a, id) => a + costOf(R[id]), 0); }
 function snakeOrder(first) {
-  const o = [];
-  const pattern = [0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0];
-  for (const x of pattern) o.push(first === 0 ? x : 1 - x);
-  return o;
+  return Array.from({ length: CFG.picks * 2 }, (_, i) => { const x = Math.floor((i + 1) / 2) % 2; return first === 0 ? x : 1 - x; });
+}
+// Each servant can be drafted once across both teams, so a small roster can't fill two teams of six. Teams are as big
+// as the roster allows while leaving at least two servants spare to choose from, and go back to 6 at 14 or more servants.
+function fitRoster(R) {
+  const n = Object.values(R).filter(d => !d.hidden && !d.formOf).length;
+  CFG.picks = Math.max(3, Math.min(6, Math.floor((n - 2) / 2)));
+  return CFG.picks;
 }
 // Can player still complete a legal 6-team after picking `id`?
 // Servants that share a draft slot: once one of a group is picked by either player, the others are off the board.
@@ -567,6 +571,11 @@ function applyEffectInner(g, e, src, choice, ctx) {
   }
   if (e.k === 'stars' && e.v < 0) { g.players[src.side].stars = Math.max(0, g.players[src.side].stars + e.v); log(g, `${src.name}: ${e.v} stars.`, 'demerit'); fx(g, { t: 'eff', uid: src.uid, key: 'stars', neg: true, label: `${e.v} stars` }); return; }
   if (e.k === 'stars') { g.players[src.side].stars = Math.min(CFG.starBankCap, g.players[src.side].stars + e.v); log(g, `${src.name}: +${e.v} stars.`); fx(g, { t: 'eff', uid: src.uid, key: 'stars', label: `+${e.v} stars` }); return; }
+  if (e.k === 'oneOf') { // exactly one of several outcomes, by weight
+    let roll = g.rng() * e.opts.reduce((a, o) => a + o.w, 0);
+    const pick = e.opts.find(o => (roll -= o.w) < 0) || e.opts[e.opts.length - 1];
+    return applyEffects(g, pick.e, src, choice, ctx);
+  }
   if (e.k === 'meal') { serveMeal(g, src); return; }
   if (e.k === 'redeal') { deal(g, src.side, true); log(g, `P${src.side + 1}'s Command Cards are reshuffled.`, 'buff'); fx(g, { t: 'eff', uid: src.uid, key: 'swap', label: 'New hand' }); return; }
   if (e.k === 'npTypeChoice' || e.k === 'npTypeRandom') { // Space Ishtar: the player picks the NP card type (Arts by default)
@@ -654,7 +663,7 @@ function applyEffectTargets(g, e, src, choice, ctx) {
         let v = e.v;
         if (e.missingHpBonus) v += e.missingHpBonus * (1 - t.hp / maxHp(t));
         // carry: gained mid-turn, it still lasts through the next turn (outside end-of-turn, which already starts counting next turn)
-        const b = { s: e.s, v: Math.round(v * 100) / 100, t: e.carry && !g.inEndTurn ? e.t + 1 : e.t, n: e.n, debuff: harmful, vs: e.vs, vsList: e.vsList, status: e.status, statusAny: e.statusAny, alignVs: e.alignVs, trait: e.trait, tags: e.tags, eff: e.eff, on: e.on, cards: e.cards, crit: e.crit, vsAny: e.vsAny, label: e.label, chance: e.chance, marks: e.marks, unremovable: e.unremovable, hpBelow: e.hpBelow, vLow: e.vLow, atk: e.atk, def: e.def, whileHas: e.whileHas, whileMark: e.whileMark, hpAbove: e.hpAbove, perMark: e.perMark, perField: e.perField, perMarkOp: e.perMarkOp, cats: e.cats, mainOnly: e.mainOnly, np: e.np, color: e.color, icon: e.icon, cls: e.cls, srcUid: src.uid, dmg: e.dmg, fields: e.fields, kind: e.kind, keep: e.keep, from: ctx.from };
+        const b = { s: e.s, v: Math.round(v * 100) / 100, t: e.carry && !g.inEndTurn ? e.t + 1 : e.t, n: e.n, debuff: harmful, vs: e.vs, vsList: e.vsList, status: e.status, statusAny: e.statusAny, alignVs: e.alignVs, trait: e.trait, tags: e.tags, eff: e.eff, on: e.on, cards: e.cards, crit: e.crit, vsAny: e.vsAny, label: e.label, chance: e.chance, marks: e.marks, unremovable: e.unremovable, hpBelow: e.hpBelow, vLow: e.vLow, atk: e.atk, def: e.def, whileHas: e.whileHas, whileMark: e.whileMark, hpAbove: e.hpAbove, perMark: e.perMark, perField: e.perField, perMarkOp: e.perMarkOp, cats: e.cats, mainOnly: e.mainOnly, np: e.np, color: e.color, icon: e.icon, cls: e.cls, srcUid: src.uid, onField: e.onField, dmg: e.dmg, fields: e.fields, kind: e.kind, keep: e.keep, from: ctx.from };
         if (src && src.uid !== t.uid) b.by = src.uid; // who gave it (support credit)
         t.buffs.push(b);
         if (e.s === 'taunt') { g.lastTaunt = g.lastTaunt || [null, null]; g.lastTaunt[t.side] = t.uid; }
@@ -886,10 +895,11 @@ function describeBuff(b, u) {
   if (b.s === 'terror') return `Terror${turns}`;
   if (CONTROL.has(b.s)) return `${L}${turns}`;
   if (b.s === 'delayed') return `Delayed effect`;
+  const only = b.s === 'critDmg' && b.cards ? ` (${b.cards.map(c => COLOR[c]).join('/')} cards)` : '';
   const flat = ['dmgPlus', 'dmgTakenPlus', 'dmgCut', 'maxHp', 'hpRegen', 'starRegen', 'busterAtkNp', 'curseOnAttack'].includes(b.s);
   const vs = b.vs ? ` vs ${b.vs}` : b.status ? ` vs ${{ curse: 'Cursed', burn: 'Burned', poison: 'Poisoned' }[b.status] || b.status}` : b.alignVs ? ` vs ${b.alignVs}` : '';
   const sign = b.v > 0 ? '+' : '';
-  return `${L}${vs} ${sign}${b.v}${flat ? '' : '%'}${uses}${turns}`;
+  return `${L}${vs} ${sign}${b.v}${flat ? '' : '%'}${only}${uses}${turns}${b.onField ? ` (only on ${b.onField.map(fieldName).join('/')})` : ''}`;
 }
 
 // ---------------------------------------------------------------- Death and Guts
@@ -906,8 +916,11 @@ function buffCats(b) {
   if (!b.debuff && ['buster', 'arts', 'quick', 'extra'].includes(b.s)) c.add('cardUp');
   if (!b.debuff && ['critDmg', 'critRate'].includes(b.s)) c.add('critUp');
   if (!b.debuff && ['atk', 'buster', 'arts', 'quick', 'extra', 'npDmg', 'critDmg', 'special', 'dmgPlus'].includes(b.s)) c.add('dmgUp');
+  if (!b.debuff && OFFENSIVE.has(b.s)) c.add('offensive');
   return c;
 }
+// "Offensive Buffs" as listed on Ushiwakamaru's NP
+const OFFENSIVE = new Set(['atk', 'buster', 'arts', 'quick', 'extra', 'special', 'dmgPlus', 'critRate', 'critDmg', 'npDmg', 'npDmgBold', 'npDmgBoost', 'buffSuccess', 'sureHit', 'ignoreInv', 'pierceTrueInv', 'ignoreDef', 'ignoreDmgCut', 'dmgCut', 'multiHit', 'classRel']);
 function removable(b) { return !b.passive && !b.unremovable && !['delayed', 'trigger', 'eternalSleep', 'noSwap', 'counter'].includes(b.s) && b.from !== 'Control rule'; }
 // Effects that fire when the holder attacks, lands a crit, triggers Guts, etc.
 function fireTriggers(g, u, on, ctx = {}) {
@@ -1623,7 +1636,7 @@ function attackCard(g, u, t, color, a, tag) {
   if (blocked) {
     // Every hit still plays out and charges NP for both sides as if it landed (a would-be crit counts double)
     const stars0 = a.card.stars || 0, cc = pl.bonus.Q ? CFG.quickFirstCrit / 100 : 0;
-    const chance = (stars0 || cc) ? Math.min(1, Math.max(0, stars0 * 0.1 + cc + (stars0 ? sumStat(u, 'critRate', t) / 100 : 0) - sumStat(t, 'critRes') / 100)) : 0;
+    const chance = (stars0 || cc) ? Math.min(1, Math.max(0, stars0 * 0.1 + cc + critRateMod(u, t, stars0) - sumStat(t, 'critRes') / 100)) : 0;
     const crit = color !== 'EX' && g.rng() < chance;
     const hits = (u.d.hits[color] || 1) * (color === 'EX' ? 1 : u.buffs.filter(b => b.s === 'multiHit').reduce((m, b) => m * b.v, 1));
     u.np = Math.min(npCap(u), u.np + npPerHit(u, t, color, color === 'EX' ? 0 : slot, pl.artsFirstNp, crit) * hits);
@@ -1645,14 +1658,14 @@ function attackCard(g, u, t, color, a, tag) {
   const def = defMod(u, t, has(u, 'ignoreDef'));
   const stars = a.card.stars || 0;
   const chainCrit = pl.bonus.Q ? CFG.quickFirstCrit / 100 : 0; // Quick first (or Mighty)
-  const critChance = (stars || chainCrit) ? Math.min(1, Math.max(0, stars * 0.1 + chainCrit + (stars ? sumStat(u, 'critRate', t) / 100 : 0) - sumStat(t, 'critRes') / 100)) : 0;
+  const critChance = (stars || chainCrit) ? Math.min(1, Math.max(0, stars * 0.1 + chainCrit + critRateMod(u, t, stars) - sumStat(t, 'critRes') / 100)) : 0;
   const crit = color !== 'EX' && g.rng() < critChance;
   const rnd = CFG.dmgRandom[0] + g.rng() * (CFG.dmgRandom[1] - CFG.dmgRandom[0]);
   // The Buster-first bonus is added after card buffs; an Extra Attack multiplies the lot by 2 (3.5 with a colour chain).
   const cardPart = (pl.bonus.B ? CFG.busterFirst : 0) + (color === 'EX' ? 1 : CFG.cardVal[color][slot]) * cardFactor(cardUp - cardRes);
   const extraMult = color === 'EX' ? (pl.chain ? CFG.extraBrave : CFG.extraVal) : 1;
   let dmg = u.d.atk * cardPart * extraMult * classAtk(u) * classMult(u, t) * attrMult(u, t) * atkFactor(atkUp, def)
-    * (crit ? 2 : 1) * powerFactor(u, t, crit ? sumStat(u, 'critDmg', t) + sumStat(t, 'critDmgTaken') : 0) * rnd;
+    * (crit ? 2 : 1) * powerFactor(u, t, crit ? critDmgFor(u, t, color) + sumStat(t, 'critDmgTaken') : 0) * rnd;
   dmg += sumStat(u, 'dmgPlus') + sumStat(t, 'dmgTakenPlus');
   if (pl.chain === 'B' && color === 'B') dmg += u.d.atk * CFG.busterChainAtk;
   if (a.aoeHalf) dmg *= 0.5; // a card that hits every enemy deals half to each
@@ -1690,6 +1703,13 @@ function lethalGuard(g, t, dmg) {
   return dmg;
 }
 const CARD_STAT = { B: 'buster', A: 'arts', Q: 'quick', EX: 'extra' };
+// Crit chance buffs need stars on the card; crit chance debuffs always count.
+const critRateMod = (u, t, stars) => { const v = sumStat(u, 'critRate', t); return (stars ? v : Math.min(0, v)) / 100; };
+// Crit damage buffs limited to some card types (Skaði: Quick) only count on those cards.
+function critDmgFor(u, t, color) {
+  const off = u.buffs.filter(b => b.s === 'critDmg' && b.cards && !b.cards.includes(color) && live(b) && !offField(u, b));
+  return sumStat(u, 'critDmg', t) - off.reduce((a, b) => a + b.v, 0);
+}
 // ---- Pieces of FGO's damage formula, with its caps
 const classAtk = u => CFG.classAtk[u.cls] || 1;
 const cardFactor = mod => Math.max(0, 1 + Math.min(400, mod) / 100);
@@ -2018,7 +2038,7 @@ function decideByLimit(g) {
 }
 
 const API = {
-  pron, CFG, overkillHits, classAtk, _defenderNp: defenderNp, MYSTIC, plannedStars, realStarsLeft, skillStarGain, skillStarCost, masterSkills, isSwap, STAT_LABEL, cardWillChange, fullCap, cardSealed, fieldActive, effCls, affLevel, AFF_NAME, CLASS_LIST, FIELDS, fieldName, currentField, fieldTurnsLeft, actBlocker, rawAffinity, snap, sealUsable, sealTargetOk, queueSeal, unqueueSeal, MASTER, masterUsable, queueMaster, unqueueMaster, swappingOut, npCap, npLevel, hasNoNP, allyTargetOk, COLOR, costOf, teamCost, snakeOrder, canPick, EXCLUSIVE, META, starRate, npPerHit, skillRank, skillOption, newBattle, front, maxHp, has, sumStat,
+  pron, fitRoster, CFG, overkillHits, classAtk, _defenderNp: defenderNp, MYSTIC, plannedStars, realStarsLeft, skillStarGain, skillStarCost, masterSkills, isSwap, STAT_LABEL, cardWillChange, fullCap, cardSealed, fieldActive, effCls, affLevel, AFF_NAME, CLASS_LIST, FIELDS, fieldName, currentField, fieldTurnsLeft, actBlocker, rawAffinity, snap, sealUsable, sealTargetOk, queueSeal, unqueueSeal, MASTER, masterUsable, queueMaster, unqueueMaster, swappingOut, npCap, npLevel, hasNoNP, allyTargetOk, COLOR, costOf, teamCost, snakeOrder, canPick, EXCLUSIVE, META, starRate, npPerHit, skillRank, skillOption, newBattle, front, maxHp, has, sumStat,
   skillUsable, skillTargetKind, queueSkill, unqueueSkill, activateOrderChange, resolveSkills, availableNPs, cardColor, npColor, canAct,
   setCards, resolveCards, describeBuff, cloneGame, _applyEffect: (...a) => applyEffect(...a), classMult, attrMult, aliveCount, hpPct, mkRng,
 };

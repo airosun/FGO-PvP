@@ -14,6 +14,7 @@ const E = require('./src/engine.js');
 const { KITS } = require('./src/kits.js');
 const ROSTER = require('./src/roster.json');
 const R = {}; for (const d of ROSTER) R[d.id] = d;
+E.fitRoster(R);
 const AI = require('./src/ai.js');
 const CPU = { id: 'cpu', name: 'CPU', token: null, online: true };
 
@@ -134,7 +135,7 @@ function act(room, person, a, reply) {
   }
   if (m.phase === 'lineup' && a.t === 'lineup') {
     const team = m.draft.teams[p]; const order = Array.isArray(a.order) ? a.order.map(Number) : [];
-    if (order.length !== team.length || [...order].sort().join() !== [...team].sort().join()) return reply('Order all six servants.');
+    if (order.length !== team.length || [...order].sort().join() !== [...team].sort().join()) return reply('Order your whole team.');
     if (m.pending[p]) return reply('Already locked in.');
     m.pending[p] = order; m.mcs = m.mcs || ['chaldea', 'chaldea']; m.mcs[p] = E.MYSTIC[a.mc] ? a.mc : 'chaldea'; locked(room, 'lineup', p);
     if (m.pending[0] && m.pending[1]) {

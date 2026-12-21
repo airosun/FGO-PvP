@@ -3,6 +3,7 @@
 'use strict';
 const E = window.Engine;
 const R = {}; for (const d of window.ROSTER) R[d.id] = d;
+E.fitRoster(R);
 // Draftable servants (alternate forms like Hyde are reachable only through their skills).
 const POOL = window.ROSTER.filter(d => !d.hidden && !d.formOf);
 // Servants with a second draftable form, picked through a switch on the base servant (Mash -> Paladin Mash).
@@ -19,6 +20,10 @@ const KITS = window.KITS;
 const CLASSES = ['All', ...E.CLASS_LIST.filter(c => POOL.some(d => d.cls === c))];
 const I = window.Icons;
 const CI = c => I.classIcon(c);
+// A servant's battle icon (its frame already shows the class); the class icon stands in when there's no picture.
+const SI = (d, cls) => { const src = I.battleIcon(d); return src ? `<img class="sico" src="${src}" alt="" title="${esc(d.name)} · ${d.cls}" loading="lazy">` : CI(cls || d.cls); };
+const fullArt = (d, cls) => { const src = I.fullArt(d) || I.classCard(d.cls, d.rar); return src ? `<img class="${cls}" src="${src}" alt="" loading="lazy" decoding="async">` : ''; };
+const cardBg = d => { const src = I.classCard(d.cls, d.rar); return src ? ` style="--ccard:url('${src}')"` : ''; };
 const NOARROW = new Set(['trigger', 'reflect', 'counter', 'territory', 'formRevert', 'deathImmune', 'bind', 'petrify', 'sleep', 'quickHitDebuff', 'ocUp', 'npOnBurnHit', 'taunt', 'evade', 'invincible', 'sureHit', 'ignoreDef', 'ignoreInv', 'allBuster', 'npToArts', 'debuffImmune', 'trait', 'buffBlock', 'ctrlImmune', 'guts', 'delayed', 'stun', 'charm', 'terror', 'skillSeal', 'npSeal', 'curse', 'burn', 'poison', 'curseOnAttack', 'busterAtkNp']);
 function buffBadge(b, u) {
   const dir = NOARROW.has(b.s) || typeof b.v !== 'number' ? null : (b.v >= 0 ? 'up' : 'down');
@@ -137,13 +142,13 @@ function renderDraft() {
     const ids = D.teams[q]; const cost = E.teamCost(ids, R); const fives = ids.filter(id => R[id].rar === 5).length;
     return `<section class="teambox p${q}${q === p ? ' active' : ''}"><header><h3>${esc(PN(q))}${NET() && SEAT() === q ? ' <small class="you">You</small>' : ''}</h3><span class="meta">5★ ${fives}/${E.CFG.max5}</span></header>
       <div class="costbar" title="Team cost ${cost} of ${E.CFG.costCap}"><span style="width:${Math.min(100, cost / E.CFG.costCap * 100)}%"></span><b>${cost}<small>/${E.CFG.costCap}</small></b></div>
-      <ol class="picks">${ids.map((id, k) => `<li class="r${R[id].rar}" data-act="focus" data-id="${id}"><span class="pk">${k + 1}</span>${CI(R[id].cls)}<span class="pn">${esc(R[id].name)}<small><span class="rdot ${ROLE_CLS[ROLE[id]] || ''}"></span>${esc(ROLE[id] || '')}</small></span><span class="r"><span class="pstars">${'★'.repeat(R[id].rar)}</span>${E.costOf(R[id])}</span></li>`).join('')}
-      ${Array.from({ length: 6 - ids.length }, (_, k) => `<li class="empty"><span class="pk">${ids.length + k + 1}</span>Open slot</li>`).join('')}</ol></section>`;
+      <ol class="picks">${ids.map((id, k) => `<li class="r${R[id].rar}" data-act="focus" data-id="${id}"><span class="pk">${k + 1}</span>${SI(R[id])}<span class="pn">${esc(R[id].name)}<small><span class="rdot ${ROLE_CLS[ROLE[id]] || ''}"></span>${esc(ROLE[id] || '')}</small></span><span class="r"><span class="pstars">${'★'.repeat(R[id].rar)}</span>${E.costOf(R[id])}</span></li>`).join('')}
+      ${Array.from({ length: E.CFG.picks - ids.length }, (_, k) => `<li class="empty"><span class="pk">${ids.length + k + 1}</span>Open slot</li>`).join('')}</ol></section>`;
   };
   const f = D.focus ? R[D.focus] : null;
   const chk = f ? E.canPick(D.teams[p], f.id, D.taken, R) : null;
   return `<div class="draft">
-    <div class="draft-head"><div><p class="eyebrow">Snake draft · pick ${D.i + 1} of 12</p><h2>${NET() && SEAT() === p ? 'Your pick' : `${esc(PN(p))} is picking`}</h2></div><div class="draft-actions"><div class="ribbon">${ribbon}</div><div class="row"><button class="chartbtn" data-act="aff-chart">Class chart</button>${!NET() ? `<button data-act="random-pick">Random pick for ${esc(PN(p))}</button><button data-act="random-rest">Randomize the rest</button>` : SEAT() == null ? '' : `${SEAT() === p ? '<button data-act="random-pick">Random pick</button>' : ''}<button data-act="random-rest" ${D.auto ? 'disabled' : ''}>${D.auto ? 'Auto-picking your remaining slots' : 'Randomize my remaining picks'}</button>`}</div></div></div>
+    <div class="draft-head"><div><p class="eyebrow">Snake draft · pick ${D.i + 1} of ${D.order.length}</p><h2>${NET() && SEAT() === p ? 'Your pick' : `${esc(PN(p))} is picking`}</h2></div><div class="draft-actions"><div class="ribbon">${ribbon}</div><div class="row"><button class="chartbtn" data-act="aff-chart">Class chart</button>${!NET() ? `<button data-act="random-pick">Random pick for ${esc(PN(p))}</button><button data-act="random-rest">Randomize the rest</button>` : SEAT() == null ? '' : `${SEAT() === p ? '<button data-act="random-pick">Random pick</button>' : ''}<button data-act="random-rest" ${D.auto ? 'disabled' : ''}>${D.auto ? 'Auto-picking your remaining slots' : 'Randomize my remaining picks'}</button>`}</div></div></div>
     <div class="draft-grid">
       <div class="teams">${team(leftSide())}${team(1 - leftSide())}</div>
       ${renderPool(D, D.teams[p])}
@@ -159,7 +164,7 @@ function renderPool(S, team) {
     const taken = formTaken(S, d.id);
     const chk = team ? E.canPick(team, d.id, S.taken, R) : { ok: true };
     return `<button class="tile r${d.rar} c-${clsKey(d.cls)}${isMeta(d.id) ? ' meta' : ''}${taken ? ' taken' : ''}${!taken && !chk.ok ? ' blocked' : ''}${S.focus === d.id || baseOf(S.focus) === d.id ? ' focus' : ''}" data-act="focus" data-id="${d.id}" ${taken ? 'disabled' : ''}>
-      <span class="ttop">${CI(d.cls)}<span class="tstars">${d.rar ? '★'.repeat(d.rar) : '0★'}</span><span class="cost" title="Cost">${E.costOf(d)}</span></span>
+      ${fullArt(d, 'tart')}<span class="ttop">${CI(d.cls)}<span class="tstars">${d.rar ? '★'.repeat(d.rar) : '0★'}</span><span class="cost" title="Cost">${E.costOf(d)}</span></span>
       <span class="tname">${esc(d.name)}</span>${ALT_FORM[d.id] ? `<span class="tform">+ ${esc(R[ALT_FORM[d.id]].name.replace(/^.*\((.*)\)$/, '$1'))} form · ${'★'.repeat(R[ALT_FORM[d.id]].rar)}</span>` : ''}
       <span class="tdeck">${deckChips(d.deck)}<span class="npc ${d.np[0]}" title="NP card">${d.np[0]}</span></span><span class="trole"><span class="rdot ${ROLE_CLS[ROLE[d.id]] || ''}"></span>${esc(ROLE[d.id] || '')}${isMeta(d.id) ? '<span class="mtag">Meta</span>' : ''}</span>${S.search && mode !== 'servant' ? `<span class="tmatch">${esc((searchHits(d, S.search, mode) || []).slice(0, 3).join(' · '))}</span>` : ''}</button>`;
   }).join('');
@@ -308,8 +313,8 @@ function formSwitch(d) {
   return `<div class="formswitch" role="group" aria-label="Form">${[base, alt].map(id => `<button class="chip${id === d.id ? ' on' : ''}" data-act="form-switch" data-id="${id}" aria-pressed="${id === d.id}">${'★'.repeat(R[id].rar)} ${esc(R[id].name)} <small>cost ${E.costOf(R[id])}</small></button>`).join('')}</div>`;
 }
 function servantDetail(d) {
-  return `${formSwitch(d)}<div class="sdetail"><p class="eyebrow">${d.cls} · ${'★'.repeat(d.rar)} · cost ${E.costOf(d)}</p><h3>${esc(d.name)}${d.traits.includes('Super Giant') ? ' <span class="sgtag" data-tip="Super Giant: some effects check for this (Kingprotea, Habetrot, Barghest and others).">Super Giant</span>' : ''}</h3>
-    <dl class="stats"><div><dt>ATK</dt><dd>${d.atk}</dd></div><div><dt>HP</dt><dd>${d.hp}</dd></div><div><dt>Deck</dt><dd>${deckChips(d.deck)}</dd></div><div><dt>NP gain</dt><dd>${d.na}%/hit</dd></div><div><dt>Star gen</dt><dd>${d.sr ?? '–'}%</dd></div></dl>
+  return `${formSwitch(d)}<div class="sdetail">${fullArt(d, 'sart')}<p class="eyebrow">${d.cls} · ${'★'.repeat(d.rar)} · cost ${E.costOf(d)}</p><h3>${esc(d.name)}${d.traits.includes('Super Giant') ? ' <span class="sgtag" data-tip="Super Giant: some effects check for this (Kingprotea, Habetrot, Barghest and others).">Super Giant</span>' : ''}</h3>
+    <dl class="stats"><div><dt>ATK</dt><dd>${d.atk}</dd></div><div><dt>HP</dt><dd>${d.hp}</dd></div><div><dt>Deck</dt><dd>${deckChips(d.deck)}</dd></div><div><dt>NP gain</dt><dd>${d.na}%/hit</dd></div><div><dt>NP when hit</dt><dd>${d.nd}%/hit</dd></div><div><dt>Star gen</dt><dd>${d.sr ?? '–'}%</dd></div><div><dt>Star weight</dt><dd>${d.sa ?? '–'}</dd></div><div><dt>Death rate</dt><dd>${+((d.dr ?? E.CFG.deathRate) * 100).toFixed(2)}%</dd></div></dl>
     <div class="hitrow"><span class="hitlbl">Hits per card</span>${hitChips(d)}</div>
     <p class="roles">${roleTags(d)}</p>
     <p class="traits">${esc(d.gender)} · ${esc(d.attr)} · ${esc(d.align)}<br>${d.traits.map(esc).join(', ')}</p>
@@ -325,8 +330,8 @@ function renderLineup() {
   return `<div class="lineup"><p class="eyebrow">Lineup</p><h2>${PN(p)}: set your order</h2>
     <p class="hint">Pick your Mystic Code, then tap servants in the order you want them. The first three start on the field; the rest come in, in order, when someone falls.</p>
     ${mcPicker(L, p)}
-    <div class="lineup-grid">${team.map(id => { const k = ord.indexOf(id); return `<button class="lslot${k >= 0 ? ' set' : ''}" data-act="order" data-id="${id}"><span class="lnum">${k >= 0 ? (k < 3 ? 'Start ' + (k + 1) : 'Reserve ' + (k - 2)) : '–'}</span><span class="tname">${esc(R[id].name)}</span><span class="tmeta">${CI(R[id].cls)}${'★'.repeat(R[id].rar)}</span></button>`; }).join('')}</div>
-    <div class="row"><button data-act="order-reset">Reset</button><button data-act="order-random">Random order</button><button class="primary" data-act="order-done" ${ord.length === 6 ? '' : 'disabled'}>${NET() ? 'Lock in lineup' : p === 0 ? 'Done, Player 2 next' : 'Start the battle'}</button></div></div>`;
+    <div class="lineup-grid">${team.map(id => { const k = ord.indexOf(id); return `<button class="lslot${k >= 0 ? ' set' : ''}" data-act="order" data-id="${id}">${fullArt(R[id], 'lart')}<span class="lnum">${k >= 0 ? (k < 3 ? 'Start ' + (k + 1) : 'Reserve ' + (k - 2)) : '–'}</span><span class="tname">${esc(R[id].name)}</span><span class="tmeta">${CI(R[id].cls)}${'★'.repeat(R[id].rar)}</span></button>`; }).join('')}</div>
+    <div class="row"><button data-act="order-reset">Reset</button><button data-act="order-random">Random order</button><button class="primary" data-act="order-done" ${ord.length === E.CFG.picks ? '' : 'disabled'}>${NET() ? 'Lock in lineup' : p === 0 ? 'Done, Player 2 next' : 'Start the battle'}</button></div></div>`;
 }
 
 // ---------------------------------------------------------------- Battle
@@ -522,11 +527,11 @@ function unitTile(u, opts) {
   const tgt = (opts.targetable ? ' targetable' : '') + (opts.aff ? ` aff-${opts.aff.k}` : '');
   const sel = opts.selected ? ' selected' : '';
   const cls = E.effCls(u);
-  return `<div class="unit ucard p${u.side}${u.dead ? ' dead' : ''}${tgt}${sel}" data-act="unit" data-uid="${u.uid}" role="button" tabindex="0" aria-label="${esc(u.name)}">
+  return `<div class="unit ucard p${u.side}${u.dead ? ' dead' : ''}${tgt}${sel}" data-act="unit" data-uid="${u.uid}" role="button" tabindex="0" aria-label="${esc(u.name)}"${cardBg(u.d)}>
     <span class="uc-top"><span class="uc-name" data-act="unit-info" data-uid="${u.uid}" role="button" tabindex="0" title="Flip the card: ${esc(u.name)}'s info">${esc(u.name)}</span>
       <span class="uc-sub"><span class="uc-rar">${RSTARS(u.d.rar)}</span><span class="uc-cls">${esc(cls)}</span></span>
       <span class="uc-tags">${u.full != null ? `<span class="fulll" tabindex="0" data-tip="${esc(`Fullness ${u.full}/${E.fullCap(u)}. Kurakura's Meals feed every ally that isn't full (+2 each; the rare Legendary Rice Ball +12). Each attack (not the Extra Attack) digests 1. Beni-Enma's Sparrow's Tub Bath empties theirs by 2, and her NP raises everyone's cap by 4 for 5 turns.`)}">🍙 ${u.full}/${E.fullCap(u)}</span>` : ''}${u.aff != null ? `<span class="affl" tabindex="0" data-tip="${esc(`Affection Lv ${E.affLevel(u)} (${E.AFF_NAME(E.affLevel(u))}), ${u.aff} points. Every 10 points is a level. Gains: +3 per card of hers chosen, +6 Brave Chain, +3 per skill she uses (+2 more if it's your first skill that turn), +5/+10/+15 for NP overcharge 200/300/400%+, +10 when the field becomes Waterside, +5 Master skill, +10 Command Seal. Her NP gets +10% damage per level above 1; Lv 4+: Death success up; Lv 7+: Ignore DEF and Ignore Invincible; Lv 10: 50 stars and crit chance up.`)}">♥ Lv ${E.affLevel(u)}</span>` : ''}${opts.targetable ? `<span class="tgttag${opts.aff ? ' ' + opts.aff.k : ''}">Tap to target</span>` : ''}${opts.aff ? `<span class="afftag ${opts.aff.k}">${opts.aff.k === 'up' ? 'Weak' : opts.aff.k === 'down' ? 'Resists' : 'Neutral'} ×${+opts.aff.m.toFixed(2)}</span>` : opts.marks && opts.marks.length ? `<span class="tgtmark">Slot ${opts.marks.join(', ')}</span>` : ''}</span></span>
-    <span class="uc-mid"><span class="uc-crest" aria-hidden="true">${CI(cls)}</span><span class="uc-buffs">${st.good}</span><span class="uc-debuffs">${st.bad}</span></span>
+    <span class="uc-mid"><span class="uc-face" aria-hidden="true">${SI(u.d, cls)}</span><span class="uc-buffs">${st.good}</span><span class="uc-debuffs">${st.bad}</span></span>
     <span class="uc-used" title="Skills used this turn">${used}</span>
     <span class="uc-bottom"><span class="bars"><span class="bar hp${hpPct <= 30 ? ' low' : hpPct <= 60 ? ' mid' : ''}"><span style="width:${hpPct}%"></span></span>${E.hasNoNP(u) ? '' : `<span class="bar np${u.np >= 100 ? ' full' : ''}" title="NP gauge cap ${E.npCap(u)}% (NP${E.npLevel(u)})">${[0, 1, 2].filter(k => k * 100 < E.npCap(u)).map(k => { const w = Math.max(0, Math.min(100, u.np - k * 100)); return w > 0 ? `<span class="np${k + 1}${w >= 100 ? ' done' : ''}" style="width:${w}%"></span>` : ''; }).join('')}</span>`}</span><span class="nums"><span>HP ${Math.max(0, Math.round(u.hp))}/${Math.round(mhp)}</span>${E.hasNoNP(u) ? '<span class="npnum none" title="This form has no Noble Phantasm">No NP</span>' : `<span class="npnum${u.np >= 100 ? ' full' : ''}${u.np >= 300 ? ' l3' : u.np >= 200 ? ' l2' : ''}">NP ${Math.floor(u.np)}%</span>`}</span></span></div>`;
 }
@@ -581,7 +586,7 @@ function reserveStrip(p) {
   const g = app.g; const v = app.view; const ids = v ? v.reserves[p] : g.players[p].reserve;
   if (!ids.length) return '';
   if (!canSeeReserves(p)) return `<div class="rstrip"><span class="rlbl">Reserves</span><span class="rhidden">${ids.length} hidden until they enter</span></div>`;
-  return `<div class="rstrip"><span class="rlbl">Reserves</span>${ids.map(id => { const x = viewUnit(g.units[id]); return `<button class="rchip p${p}${x.dead ? ' dead' : ''}" data-act="runit" data-uid="${id}">${CI(x.cls)}<span class="rname">${esc(x.name)}</span><small>${x.dead ? 'Defeated' : `${Math.max(0, Math.round(x.hp))} HP${E.hasNoNP(x) ? '' : ` · NP ${Math.floor(x.np)}%`}`}</small></button>`; }).join('')}</div>`;
+  return `<div class="rstrip"><span class="rlbl">Reserves</span>${ids.map(id => { const x = viewUnit(g.units[id]); return `<button class="rchip p${p}${x.dead ? ' dead' : ''}" data-act="runit" data-uid="${id}">${SI(x.d, x.cls)}<span class="rname">${esc(x.name)}</span><small>${x.dead ? 'Defeated' : `${Math.max(0, Math.round(x.hp))} HP${E.hasNoNP(x) ? '' : ` · NP ${Math.floor(x.np)}%`}`}</small></button>`; }).join('')}</div>`;
 }
 function renderDock() {
   const g = app.g; const u = app.ui;
@@ -620,7 +625,7 @@ function cardInner(g, c) {
   const x = g.units[c.uid]; const col = E.cardColor(g, c); const acts = E.canAct(x) && !E.cardSealed(g, c);
   const label = c.type === 'NP' ? `NP · ${E.npColor(x)}` : E.COLOR[col];
   const chg = c.type !== 'NP' && E.cardWillChange(g, c) ? `<span class="cchg" title="This card changes type when ${esc(x.name)}'s NP transforms ${E.pron(x, 'O')}">${I.svg('cycle')}</span>` : '';
-  return { col, acts, html: `${chg}<span class="ctype">${label}</span>${c.type === 'NP' ? `<span class="npname">${esc(x.kit.np.n)}</span>` : ''}<span class="cname" data-full="${esc(whoIs(x))}">${esc(x.name)}</span>${c.stars ? `<span class="cstars">${c.stars}★ · ${Math.min(100, c.stars * 10)}% crit</span>` : ''}${!acts ? '<span class="xmark" aria-hidden="true"></span><span class="cstars">Won\'t activate</span>' : ''}` };
+  return { col, acts, html: `${chg}${I.battleIcon(x.d) ? `<img class="cface" src="${I.battleIcon(x.d)}" alt="">` : ''}<span class="ctype">${label}</span>${c.type === 'NP' ? `<span class="npname">${esc(x.kit.np.n)}</span>` : ''}<span class="cname" data-full="${esc(whoIs(x))}">${esc(x.name)}</span>${c.stars ? `<span class="cstars">${c.stars}★ · ${Math.min(100, c.stars * 10)}% crit</span>` : ''}${!acts ? '<span class="xmark" aria-hidden="true"></span><span class="cstars">Won\'t activate</span>' : ''}` };
 }
 function handRows(nps, hand, face) {
   return `${nps.length ? `<div class="nprow" style="--n:${nps.length}">${nps.map(face).join('')}</div>` : ''}<div class="hand cards">${hand.map(face).join('')}</div>`;
@@ -640,7 +645,7 @@ function inPickOrder(html) {
 function skillDock() {
   const g = app.g; const u = app.ui; const p = u.actor;
   const q = g.players[p].skillQueue;
-  const rows = E.front(g, p).map(x => `<div class="skrow"><span class="skname">${esc(x.name)}</span><div class="skbtns">${x.kit.sk.map((s, i) => {
+  const rows = E.front(g, p).map(x => `<div class="skrow"><span class="skname${I.battleIcon(x.d) ? ' pic' : ''}" title="${esc(x.name)}">${I.battleIcon(x.d) ? SI(x.d) : esc(x.name)}</span><div class="skbtns">${x.kit.sk.map((s, i) => {
     const ok = E.skillUsable(g, x, i);
     const tk = E.skillTargetKind(x, i);
     return `<button class="skill${u.targeting && u.targeting.uid === x.uid && u.targeting.i === i ? ' arming' : ''}" data-act="skill" data-uid="${x.uid}" data-i="${i}" ${ok.ok ? '' : 'disabled'} data-tip="${esc(skillTip(x, i))}">${I.skillIcon(s)}<span class="sktxt"><b>${esc(s.n)}</b><small>${ok.ok ? `CD ${s.cd}${tk ? ` · ${tk}` : ''}` : esc(ok.why)}</small></span></button>`;
@@ -650,11 +655,11 @@ function skillDock() {
   const mIcon = M => I.badge(M.icon, { plain: true, dir: M.icon === 'atk' ? 'up' : null });
   const master = `<div class="skrow master"><span class="skname">Master</span><div class="skbtns">${E.masterSkills(g, p).map((M, i) => { const ok = E.masterUsable(g, p, i);
     return `<button class="skill${T && T.master && T.i === i ? ' arming' : ''}" data-act="mskill" data-i="${i}" ${ok.ok ? '' : 'disabled'} data-tip="${esc(M.n + ' (CD ' + M.cd + '): ' + M.text)}">${mIcon(M)}<span class="sktxt"><b>${esc(M.n)}</b><small>${ok.ok ? `CD ${M.cd} · ${M.kind === 'swap' ? 'swap' : 'ally'}` : esc(ok.why)}</small></span></button>`; }).join('')}</div></div>`;
-  const reservePick = T && T.kind === 'swapIn' ? `<div class="reserves"><span class="hint">Bring in for ${esc(g.units[T.out].name)}:</span>${P.reserve.filter(id => !g.units[id].dead && !E.has(g.units[id], 'noSwap')).map(id => { const r = g.units[id]; return `<button class="resbtn" data-act="swap-in" data-uid="${id}">${CI(r.cls)}<span>${esc(r.name)}</span><small>HP ${Math.round(r.hp)}${E.hasNoNP(r) ? " · No NP" : ` · NP ${Math.floor(r.np)}%`}</small></button>`; }).join('')}</div>` : '';
+  const reservePick = T && T.kind === 'swapIn' ? `<div class="reserves"><span class="hint">Bring in for ${esc(g.units[T.out].name)}:</span>${P.reserve.filter(id => !g.units[id].dead && !E.has(g.units[id], 'noSwap')).map(id => { const r = g.units[id]; return `<button class="resbtn" data-act="swap-in" data-uid="${id}">${SI(r.d, r.cls)}<span>${esc(r.name)}</span><small>HP ${Math.round(r.hp)}${E.hasNoNP(r) ? " · No NP" : ` · NP ${Math.floor(r.np)}%`}</small></button>`; }).join('')}</div>` : '';
   const mq = P.masterQueue.map((m, k) => { const M = E.masterSkills(g, p)[m.i]; const txt = M.kind === 'swap' ? `${g.units[m.out].name} ⇄ ${g.units[m.in].name}` : g.units[m.target].name; return `<li class="qchip master" data-seq="${m.seq}" data-tip="${esc('Master: ' + M.n + ' → ' + txt)}">${mIcon(M)}<span>${esc(M.n)} → ${esc(txt)}${m.applied ? ' · activated' : ''}</span>${m.applied ? '' : `<button class="x" data-act="unmaster" data-k="${k}" aria-label="Remove ${esc(M.n)}">✕</button>`}</li>`; }).join('');
   const sealOk = E.sealUsable(g, p);
   const sealRow = g.seals ? `<span class="sealbtns"><span class="seallbl">${I.svg('seal')}Seal</span>${[['heal', 'Full heal', 'heal'], ['np', 'NP +100%', 'np']].map(([k, label, ic]) => `<button class="sealbtn${T && T.seal && T.kind === k ? ' arming' : ''}" data-act="seal" data-k="${k}" ${sealOk.ok ? '' : 'disabled'} data-tip="${esc((k === 'heal' ? 'Command Seal: fully heal one injured servant, on the field or in reserve.' : 'Command Seal: charge one servant\'s NP gauge by 100%, on the field or in reserve.') + (sealOk.ok ? ' Once per game.' : ' (' + sealOk.why + ')'))}">${I.badge(ic, { plain: true, size: 'sm' })}${label}</button>`).join('')}</span>` : '';
-  const sealPick = T && T.seal ? `<div class="reserves"><span class="hint">${T.kind === 'heal' ? 'Fully heal' : 'NP +100% for'}:</span>${P.order.filter(id => !g.units[id].dead).map(id => { const r = g.units[id]; const ok = E.sealTargetOk(g, p, T.kind, id); return `<button class="resbtn" data-act="seal-pick" data-uid="${id}" ${ok ? '' : 'disabled'}>${CI(r.cls)}<span>${esc(r.name)}${P.front.includes(id) ? '' : ' (reserve)'}</span><small>HP ${Math.round(r.hp)}/${Math.round(E.maxHp(r))}${E.hasNoNP(r) ? " · No NP" : ` · NP ${Math.floor(r.np)}%`}</small></button>`; }).join('')}</div>` : '';
+  const sealPick = T && T.seal ? `<div class="reserves"><span class="hint">${T.kind === 'heal' ? 'Fully heal' : 'NP +100% for'}:</span>${P.order.filter(id => !g.units[id].dead).map(id => { const r = g.units[id]; const ok = E.sealTargetOk(g, p, T.kind, id); return `<button class="resbtn" data-act="seal-pick" data-uid="${id}" ${ok ? '' : 'disabled'}>${SI(r.d, r.cls)}<span>${esc(r.name)}${P.front.includes(id) ? '' : ' (reserve)'}</span><small>HP ${Math.round(r.hp)}/${Math.round(E.maxHp(r))}${E.hasNoNP(r) ? " · No NP" : ` · NP ${Math.floor(r.np)}%`}</small></button>`; }).join('')}</div>` : '';
   const sq = P.sealQueue ? `<li class="qchip master seal" data-seq="${P.sealQueue.seq}" data-tip="${esc('Command Seal: ' + (P.sealQueue.kind === 'heal' ? 'full heal' : 'NP +100%') + ' → ' + g.units[P.sealQueue.uid].name)}">${I.badge('seal', { plain: true })}<span>Seal: ${P.sealQueue.kind === 'heal' ? 'Full heal' : 'NP +100%'} → ${esc(g.units[P.sealQueue.uid].name)}</span><button class="x" data-act="unseal" aria-label="Remove Command Seal">✕</button></li>` : '';
   const optPick = T && T.kind === 'opt' ? (T.opt.kind === 'npType'
     ? `<div class="reserves optpick"><span class="hint">${esc(g.units[T.uid].kit.sk[T.i].n)}: choose the NP card type</span>${T.opt.options.map(o => `<button class="resbtn opt ${o[0]}" data-act="skill-opt" data-v="${o}"><span class="npc ${o[0]}">${o[0]}</span><span>${o}${o === T.opt.def ? ' (default)' : ''}</span></button>`).join('')}</div>`
@@ -866,8 +871,9 @@ function spawnFighter(uid, cx, cy, w) {
   const pct = Math.max(0, Math.min(100, x.hp / E.maxHp(x) * 100));
   const f = document.createElement('div');
   f.className = `fighter mcard p${x.side}${x.dead ? ' dead' : ''}`; f.dataset.uid = uid; f.style.width = w + 'px'; f.style.setProperty('--fw', w + 'px');
+  { const cc = I.classCard(x.d.cls, x.d.rar); if (cc) f.style.setProperty('--ccard', `url('${cc}')`); }
   // a smaller copy of the servant's card: name, class crest and rarity (a thin HP line shows the hits landing)
-  f.innerHTML = `<span class="fname">${esc(x.name)}</span><span class="mcrest">${CI(E.effCls(x))}</span><span class="mrar">${RSTARS(x.d.rar)}</span><div class="fbar"><span style="width:${pct}%"></span></div>`;
+  f.innerHTML = `<span class="fname">${esc(x.name)}</span><span class="mcrest">${SI(x.d, E.effCls(x))}</span><span class="mrar">${RSTARS(x.d.rar)}</span><div class="fbar"><span style="width:${pct}%"></span></div>`;
   arenaLayer().appendChild(f);
   const H = f.offsetHeight;
   f.style.left = (cx - w / 2) + 'px'; f.style.top = (cy - H / 2) + 'px';
@@ -1407,8 +1413,8 @@ function affinityChart() {
 }
 function renderSetup() {
   if (app.browse) return renderBrowse('Before the draft');
-  return `<div class="setup"><p class="eyebrow">Playtest build · servants 001–${String(Math.max(...POOL.map(d => d.id))).padStart(3, '0')} (${POOL.length} playable)</p><h1>Grand Order<br>PvP Playtest</h1>
-    <p class="lede">Two players, one device. Snake-draft six servants under a ${E.CFG.costCap} cost cap with at most two 5★, set a lineup, then fight. Each turn both players secretly pick skills, then secretly pick three cards. Cards resolve slot by slot, and within a slot Quick goes before Arts, which goes before Buster. NPs move at their card type's speed.</p>
+  return `<div class="setup"><p class="eyebrow">Playtest build · ${POOL.length} servants</p><h1>Grand Order<br>PvP Playtest</h1>
+    <p class="lede">Two players, one device. Snake-draft ${E.CFG.picks} servants under a ${E.CFG.costCap} cost cap with at most two 5★, set a lineup, then fight. Each turn both players secretly pick skills, then secretly pick three cards. Cards resolve slot by slot, and within a slot Quick goes before Arts, which goes before Buster. NPs move at their card type's speed.</p>
     <div class="opt-row mcquick"><span class="hint">Mystic Codes for <b>Quick start</b> (in a draft, each player picks theirs while setting their order):</span>${[0, 1].map(p => `<span class="mcq"><b>P${p + 1}</b>${Object.keys(E.MYSTIC).map(k => `<button class="chip${(app.opts.mcs || ['chaldea', 'chaldea'])[p] === k ? ' on' : ''}" data-act="mc-quick" data-p="${p}" data-mc="${k}">${I.badge(MC_ICON[k], { plain: true, size: 'sm' })}${esc(E.MYSTIC[k].n.replace(' Uniform', ''))}</button>`).join('')}</span>`).join('')}</div>
     <div class="opt-row"><button class="toggle" data-act="toggle-seals" role="switch" aria-checked="${app.opts.seals}"><span class="knob" aria-hidden="true"></span><span><b>Command Seals</b> ${app.opts.seals ? 'on' : 'off'}</span></button><span class="hint">Once per game, each player can fully heal a servant or give one +100% NP, on the field or in reserve.</span></div>
     <div class="row"><button class="primary" data-act="start-draft">Start the draft</button><button data-act="quick">Quick start with random teams</button><button data-act="browse-open">Browse servants &amp; kits</button>${ONLINE ? '<button data-act="net-home">Back to online play</button>' : ''}</div>
@@ -1696,7 +1702,7 @@ function statsTable(g, p, lead) {
   const tot = k => rows.reduce((a, r) => a + (r.s[k] || 0), 0);
   return `<section class="stteam p${p}"><h4>${esc(PN(p))}${mcBadge(g.players[p].mc)}${g.winner === p ? ' <span class="wtag">Winner</span>' : ''}</h4><div class="sttable"><table>
     <thead><tr><th class="sname">Servant</th>${STAT_COLS.map(([k, tip, lbl]) => `<th><button class="sth${sort === k ? ' on' : ''}" data-act="stats-sort" data-k="${k}" data-tip="${esc(tip)}">${lbl}</button></th>`).join('')}</tr></thead>
-    <tbody>${rows.map(({ u, s }) => `<tr class="${u.dead ? 'ko' : ''}${star && star.uid === u.uid ? ' mvprow' : ''}"><td class="sname">${CI(u.cls)}<span>${esc(u.name)}</span>${star && star.uid === u.uid ? mvpTag : ''}${u.dead ? '<small>KO</small>' : ''}</td>${STAT_COLS.map(([k]) => `<td class="${(s[k] || 0) > 0 && lead[k] === u.uid ? 'lead' : ''}"${k === 'best' && s.bestWhat ? ` data-tip="${esc(s.bestWhat)}"` : ''}>${(s[k] || 0) ? fmtStat(k, s[k]) : '<span class="z">–</span>'}</td>`).join('')}</tr>`).join('')}</tbody>
+    <tbody>${rows.map(({ u, s }) => `<tr class="${u.dead ? 'ko' : ''}${star && star.uid === u.uid ? ' mvprow' : ''}"><td class="sname">${SI(u.d, u.cls)}<span>${esc(u.name)}</span>${star && star.uid === u.uid ? mvpTag : ''}${u.dead ? '<small>KO</small>' : ''}</td>${STAT_COLS.map(([k]) => `<td class="${(s[k] || 0) > 0 && lead[k] === u.uid ? 'lead' : ''}"${k === 'best' && s.bestWhat ? ` data-tip="${esc(s.bestWhat)}"` : ''}>${(s[k] || 0) ? fmtStat(k, s[k]) : '<span class="z">–</span>'}</td>`).join('')}</tr>`).join('')}</tbody>
     <tfoot><tr><td class="sname">Team</td>${STAT_COLS.map(([k]) => `<td>${k === 'best' ? fmtStat(k, Math.max(0, ...rows.map(r => r.s.best || 0))) : fmtStat(k, tot(k))}</td>`).join('')}</tr></tfoot></table></div></section>`;
 }
 function statsLeaders(g) { const lead = {}; for (const [k] of STAT_COLS) { let best = 0; for (const [id, s] of Object.entries(g.stats || {})) if ((s[k] || 0) > best) { best = s[k]; lead[k] = +id; } } return lead; }
@@ -1741,7 +1747,7 @@ function victoryOverlay() {
     <div class="vrays" aria-hidden="true"></div>
     <p class="eyebrow">Battle over</p><h2 class="vtitle">${esc(title)}</h2><p class="vsub">${esc(sub)}</p><p class="vwhy">${esc(why)}</p>
     ${other && so ? `<p class="vmvp2"><span class="mvptag lose">MVP</span> ${esc(PN(1 - w))}: <b>${esc(other.name)}</b> · ${esc(mvpLine(so))}</p>` : ''}
-    ${star ? `<div class="vmvp"><span class="eyebrow">${w === 'draw' ? 'MVP' : `MVP · ${esc(PN(w))}`}</span><b>${CI(star.cls)}${esc(star.name)}</b><span>${esc(mvpLine(s))}</span></div>` : ''}
+    ${star ? `<div class="vmvp"><span class="eyebrow">${w === 'draw' ? 'MVP' : `MVP · ${esc(PN(w))}`}</span><b>${SI(star.d, star.cls)}${esc(star.name)}</b><span>${esc(mvpLine(s))}</span></div>` : ''}
     <div class="row vbtns">${postGameButtons()}</div>
     <div class="row vbtns"><button data-act="open-stats">See battle stats</button><button data-act="victory-close">Back to the field</button></div></div></div>`;
 }
@@ -1821,7 +1827,7 @@ document.addEventListener('click', ev => {
     case 'order-random': { const L = app.lineup; const o = L.teams[L.p].slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } L.orders[L.p] = o; return render(); }
     case 'random-pick': return randomPick();
     case 'random-rest': return randomizeRest();
-    case 'order-done': { const L = app.lineup; L.mc = L.mc || ['chaldea', 'chaldea']; if (NET()) { if (L.orders[L.p].length !== 6) return; netSend('act', { t: 'lineup', order: L.orders[L.p], mc: L.mc[L.p] }); L.sent = true; return render(); } if (L.p === 0) { L.p = 1; return render(); } return startBattle(L.orders, { mcs: L.mc.slice() }); }
+    case 'order-done': { const L = app.lineup; L.mc = L.mc || ['chaldea', 'chaldea']; if (NET()) { if (L.orders[L.p].length !== E.CFG.picks) return; netSend('act', { t: 'lineup', order: L.orders[L.p], mc: L.mc[L.p] }); L.sent = true; return render(); } if (L.p === 0) { L.p = 1; return render(); } return startBattle(L.orders, { mcs: L.mc.slice() }); }
     case 'mc-quick': { app.opts.mcs = (app.opts.mcs || ['chaldea', 'chaldea']).slice(); app.opts.mcs[+el.dataset.p] = el.dataset.mc; return render(); }
     case 'mc-pick': { const L = app.lineup; L.mc = L.mc || ['chaldea', 'chaldea']; L.mc[L.p] = el.dataset.mc; return render(); }
     case 'uncover': u.cover = null; return render();

@@ -1074,6 +1074,32 @@ h1, h2 { letter-spacing: .01em; }
 .battle.bv .divider .midline .chartbtn { width: 100%; }
 .fxanchor { position: absolute; pointer-events: none; z-index: 7; }
 .fxanchor > .afx { left: 50%; top: 50%; }
+
+/* ---- Uploaded art: full art on servant cards, icons in battle, class cards behind the battle cards ---- */
+.clsico.pic { background: none; padding: 0; } .clsico.pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.badge.img { padding: 0 !important; background: none; border: 0; overflow: hidden; } .badge.img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.sico { height: 30px; width: auto; aspect-ratio: 138 / 150; object-fit: contain; flex: none; display: inline-block; vertical-align: middle; }
+.tiles { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); }
+.tile { aspect-ratio: 512 / 724; padding: 9px; grid-template-rows: auto 1fr auto auto auto; isolation: isolate; }
+.tile .tart { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.tile::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8,8,12,.62) 0, rgba(8,8,12,0) 20%, rgba(8,8,12,0) 52%, rgba(8,8,12,.9) 82%); }
+.tile .ttop { grid-row: 1; } .tile .ttop .clsico { width: 32px; height: 32px; } .tile .tstars { text-shadow: 0 1px 3px #000; }
+.tile .tname { grid-row: 3; color: #fff; min-height: 0; text-shadow: 0 1px 4px #000; } .tile .tdeck { grid-row: 4; } .tile .trole { grid-row: 5; color: #e9e6dc; text-shadow: 0 1px 3px #000; } .tile .tmatch { grid-row: 2; align-self: end; text-shadow: 0 1px 3px #000; }
+.sart { float: right; width: min(42%, 290px); margin: 0 0 12px 16px; border-radius: 10px; border: 1px solid var(--line); box-shadow: 0 10px 24px rgba(0,0,0,.4); }
+.lslot { position: relative; aspect-ratio: 512 / 724; align-content: end; overflow: hidden; isolation: isolate; color: #fff; }
+.lslot .lart { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.lslot::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8,8,12,0) 45%, rgba(8,8,12,.9) 85%); }
+.lslot .tname, .lslot .tmeta, .lslot .lnum { color: #fff; text-shadow: 0 1px 4px #000; } .lslot.set { box-shadow: 0 0 0 2px var(--gold); } .lslot.set .lnum { color: var(--gold); }
+.unit.ucard, .fighter.mcard { background: linear-gradient(180deg, rgba(10,10,15,.82) 0, rgba(10,10,15,.5) 38%, rgba(10,10,15,.86) 78%), var(--ccard, none) center 30% / cover, var(--panel); }
+.unit.ucard { aspect-ratio: 5 / 7.8; } .ucard .uc-name, .ucard .nums { text-shadow: 0 1px 3px #000; } .ucard .uc-name { color: #fff; } .ucard .uc-sub { color: #ddd8cb; }
+.uc-mid { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; background: none; border: 0; padding: 0; }
+.uc-face { display: grid; place-items: center; min-height: 0; } .uc-face .sico { height: 100%; max-height: 120px; max-width: 100%; min-height: 0; filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); } .uc-face .clsico { width: 56px; height: 56px; }
+.uc-mid .uc-buffs, .uc-mid .uc-debuffs { max-height: 31px; padding: 5px 2px; } .uc-mid .uc-buffs:empty, .uc-mid .uc-debuffs:empty { padding: 0; }
+.fighter.mcard .mcrest { height: 100%; } .fighter.mcard .mcrest .sico { width: auto; height: auto; max-width: 92%; max-height: 100%; } .fighter.mcard .fname { color: #fff; text-shadow: 0 1px 3px #000; }
+.ccard .cface { position: absolute; right: 5px; bottom: 5px; height: 38px; width: auto; pointer-events: none; } .ccard .cname { padding-right: 34px; } .ccard.npcard .cface { bottom: auto; top: 5px; } .ccard.npcard .cname { padding-right: 0; } .ccard .cchg { z-index: 1; }
+.skname.pic { display: grid; place-items: center; } .skname .sico { height: 40px; }
+.picks .sico { height: 28px; } .rchip .sico { height: 26px; } .resbtn .sico { height: 30px; } .sname .sico { height: 26px; margin-right: 6px; }
+@media (max-width: 720px) { .tiles { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); } .ccard .cface { height: 24px; } .ccard .cname { padding-right: 20px; } .sart { width: 40%; } }
 </style>
 <script>__ICONS__</script>
 <script>__SCENES__</script>

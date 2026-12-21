@@ -245,6 +245,7 @@ const EFFECT = {
   pigify: ['pig', 'bad'], bind: ['lock', 'yellow'], petrify: ['lock', 'yellow'], sleep: ['cloudZ', 'pink'], stripRes: ['brainRing', 'orange'], deathRes: ['shieldCheck', 'orange'], deathImmune: ['shieldCheckFill', 'res'], deathSuccess: ['skull', 'atk'],
   immuneTo: ['shieldCheckFill', 'res'], trueInvincible: ['shieldSpokes', 'silver'], npType: ['swap', 'np'], curseNoDeath: ['brainCheck', 'orange'],
   noHeal: ['heartPlusX', 'heal'], npDmgRes: ['resNp', 'orange'], lockHand: ['lock', 'white'],
+  critDmgQ: ['bolt', 'Q'], evadeRegen: ['dash', 'orange'],
   critRes: ['resCrit', 'orange'], classRel: ['swap', 'util'],
   healGiven: ['heartPlusC', 'heal'], dmgTakenPlus: ['shieldFill', 'blue'], multiHit: ['crossSwords', 'atk'], noCards: ['lock', 'white'], buffRecv: ['shieldCheck', 'orange'],
   ndGain: ['gaugeSwordC', 'np'], critDmgTaken: ['critTaken', 'blue'], trigger: ['stopwatch', 'orange'], reflect: ['bullet', 'blue'], noSwap: ['swapX', 'util'], dragonTrait: ['dragonFull', 'orange'], eyeBlue: ['eye', 'blue'], eyeRed: ['eye', 'red'], moonState: ['moonState', 'white'], sunState: ['sunState', 'gold'], npAoe: ['moonState', 'white'], territory: ['shieldFill', 'silver'], formRevert: ['sword', 'gold'], counter: ['bullet', 'blue'], counterDmg: ['bullet', 'blue'],
@@ -273,7 +274,10 @@ const CLASS = { Saber: 'sword', Archer: 'bow', Lancer: 'spear', Rider: 'horse', 
 function svg(glyph, cls = '') {
   return `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[glyph] || P.sparkle}</svg>`;
 }
-function classIcon(cls) { return `<span class="clsico" title="${cls}" aria-label="${cls}">${svg(CLASS[cls] || 'sparkle')}</span>`; }
+function classIcon(cls) {
+  const img = ART.classIcons[norm(/^(Beast|Unbeast)/.test(cls) ? 'beast' : cls)];
+  if (img) return `<span class="clsico pic" title="${cls}"><img src="${img}" alt="${cls}"></span>`;
+  return `<span class="clsico" title="${cls}" aria-label="${cls}">${svg(CLASS[cls] || 'sparkle')}</span>`; }
 // Named statuses with their own icon (matched on the effect's label), for the skill and for the status badge.
 const STATUS_ICON = { 'Infinite Growth': 'delayed', 'Blessing of Kur': 'kurFlower', 'Living Flame': 'livingFlame', 'Holy Grail Possession': 'holyGrail', 'Magic Bullet': 'magicBullet', Roman: 'romanShield', 'Like!': 'like', Like: 'like', 'Grudge of Vengeance': 'grudge', Vengeance: 'grudge', 'Past Alteration': 'pastAlt', Confusion: 'timedBad',
   'Apply Trait [Evil]': 'evilTrait', 'Happy Halloween Counter': 'halloween', 'Weakness Detected': 'weakness', 'Flames of Love': 'flamesOfLove', 'Heroic King': 'crownGold', 'Blood-Soaked Prince': 'crownRed',
@@ -428,8 +432,22 @@ function delayedTone(b) {
   return bad && good ? 'timedMix' : bad ? 'timedBad' : null;
 }
 function badDelayed(b) { return delayedTone(b) === 'timedBad'; }
+// ---- Uploaded images (public/images). build.js lists what's in the folders; anything missing falls back to a drawn icon.
+const ART = root.ART || { skills: {}, effects: {}, classIcons: {}, classCards: {}, fa: {}, icons: {} };
+const EFFECT_FILE = {
+  'atk+': 'attack up', 'buster+': 'buster up', 'arts+': 'arts up', 'quick+': 'quick up', 'npDmg+': 'np strength up', 'critDmg+': 'critical damage up', critDmgQ: 'quick critical damage up',
+  'special+': 'power up', 'starDrop+': 'critical gain up', 'starDrop-': 'critical gain down', 'starGather+': 'critical gather up', 'npGain+': 'np gain up', 'npRegen+': 'np per turn', 'starRegen+': 'stars per turn', 'hpRegen+': 'regen',
+  evade: 'evade', invincible: 'invincible', guts: 'guts', 'dmgCut+': 'damage cut', 'debuffRes+': 'debuff resist up', 'debuffRes-': 'debuff resist down', debuffImmune: 'debuff immunity', deathImmune: 'death immunity',
+  ocUp: 'overcharge up', ignoreInv: 'pierce invincible', ignoreDef: 'ignore defense', sureHit: 'sure hit', 'maxHp+': 'max hp up', curseOnAttack: 'debuff on attack', evadeRegen: 'evade per turn',
+  'def-': 'defense down', 'critRate-': 'critical chance down', 'quickRes-': 'quick card resist down', burn: 'burn', 'dmgPlus+': 'damage plus', 'debuffSuccess+': 'debuff success up',
+  np: 'np charge', drain: 'np drain', stars: 'gain stars', strip: 'buff removal', cleanse: 'debuff cleanse', death: 'instant death',
+};
+const norm = x => String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
+function effectImg(key, dir) { const f = EFFECT_FILE[key + (dir === 'down' ? '-' : '+')] || EFFECT_FILE[key]; return f && ART.effects[norm(f)]; }
 function statusKey(b) {
   if (!b) return null;
+  if (b.s === 'critDmg' && b.cards && b.cards.join() === 'Q') return 'critDmgQ';
+  if (b.s === 'trigger' && b.on === 'turnEnd' && (b.eff || []).some(x => x.s === 'evade')) return 'evadeRegen';
   if (b.s === 'aura' && b.aura) { const a = b.aura; if (a.s === 'trigger') return 'trigger'; return a.s + (typeof a.v === 'number' ? (a.v >= 0 ? ':up' : ':down') : ''); } // field passives show the stat they grant
   if (b.s === 'npDmgBoost') return 'npDmg:up2'; // NP damage boost: the NP dmg icon with a double arrow
   if (b.s === 'cardType' && CC[b.color]) return 'cardType' + b.color;
@@ -469,6 +487,8 @@ function badge(key, { neg = false, dir = null, tip = '', size = '', plain = fals
   if (dir === 'down' && DOWN_BLUE.has(key)) tone = 'blue'; // lowered ATK/DEF and lowered card or crit resistance read blue
   const arrow = dir ? `<span class="arr ${dir === 'up2' ? 'up dbl' : dir}">${dir === 'up2' ? '<i>▲</i><i>▲</i>' : dir === 'up' ? '▲' : '▼'}</span>` : '';
   const attrs = plain ? 'aria-hidden="true"' : `tabindex="0" role="img" data-tip="${tip}" aria-label="${tip}"`;
+  const img = effectImg(key, dir);
+  if (img) return `<span class="badge img ${size}" ${attrs}><img src="${img}" alt=""></span>`;
   return `<span class="badge t-${tone}${neg ? ' neg' : ''}${extra ? ' ' + extra : ''} ${size}" ${attrs}>${svg(glyph)}${arrow}</span>`;
 }
 // Icon for a skill: its first effect.
@@ -488,7 +508,14 @@ function skillKey(skill) {
   if ((key === 'atk' || key === 'def') && buffs.some(x => x.s === 'atk') && buffs.some(x => x.s === 'def')) return 'atkDef';
   return key;
 }
+// Skill icon name (as written in the kit sheets) -> the drawn icon used until that image is uploaded
+const SKILL_STANDIN = { damageup: 'special:up', evade: 'evade', artsup: 'arts:up', attackup: 'atk:up', startnp: 'np', npdmg: 'npDmg:up', critdmg: 'critDmg:up', busterup: 'buster:up', critgen: 'starDrop:up', quickup: 'quick:up', npturn: 'npRegen:up', defdown: 'def:down:neg', debuffcleanse: 'cleanse', starabsorb: 'starGather:up' };
 function skillIcon(skill, size = '', plain = true) {
+  if (skill.art) {
+    const k = norm(skill.art), img = ART.skills[k];
+    if (img) return `<span class="badge img skimg ${size}" ${plain ? 'aria-hidden="true"' : `tabindex="0" role="img" data-tip="${skill.n}" aria-label="${skill.n}"`}><img src="${img}" alt=""></span>`;
+    if (SKILL_STANDIN[k]) return badge(SKILL_STANDIN[k], { tip: skill.n, size, plain });
+  }
   if (skill.icon || SKILL_ICON[skill.n]) return badge(skill.icon || SKILL_ICON[skill.n], { tip: skill.n, size, plain }); // a hand-picked icon (Alice's robin, BB's Faceless Moon)
   const e = skill.e[0];
   const key = skillKey(skill);
@@ -497,6 +524,12 @@ function skillIcon(skill, size = '', plain = true) {
   const neg = e && (e.to === 'enemy' || e.to === 'enemies');
   return badge(key, { neg, dir, tip: skill.n, size, plain });
 }
-const API = { SKILL_ICON, svg, classIcon, badge, skillIcon, skillKey, effectKey, statusKey, EFFECT, STATUS_ICON, CLASS, glyphs: Object.keys(P) };
+const TIER = r => (r >= 4 ? 'gold' : r === 3 ? 'silver' : r >= 1 ? 'bronze' : 'black');
+const cardCls = c => ({ 'Beast I': 'beast draco', 'Beast II': 'beast eresh', Unbeast: 'beast olga' })[c] || c;
+// Class card by rarity: gold 4-5★, silver 3★, bronze 1-2★ (black for 0★)
+function classCard(cls, rar) { return ART.classCards[norm(TIER(rar) + cardCls(cls))] || ART.classCards[norm('gold' + cardCls(cls))] || ''; }
+const fullArt = d => ART.fa[norm(d.art || '')] || '';
+const battleIcon = d => ART.icons[norm(d.art || '')] || '';
+const API = { classCard, fullArt, battleIcon, EFFECT_FILE, SKILL_ICON, svg, classIcon, badge, skillIcon, skillKey, effectKey, statusKey, EFFECT, STATUS_ICON, CLASS, glyphs: Object.keys(P) };
 root.Icons = API;
 })(typeof window !== 'undefined' ? window : globalThis);
