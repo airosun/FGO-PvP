@@ -4,7 +4,7 @@
 
 const CFG = {
   // Servants have their exact FGO ATK and HP. Damage is FGO's formula (ATK × 0.23 × …) times dmgScale, so a servant lasts
-  // a few turns. Flat damage and damage cut are stored ×dmgScale too; heals, Guts, Burn/Poison/Curse and Max HP are exact FGO values.
+  // a few turns. Flat damage, damage cut and Burn/Poison/Curse are stored ×dmgScale too; heals, Guts and Max HP are exact FGO values.
   dmgScale: 0.2,
   costCap: 65, max5: 2, picks: 6, /* fitRoster lowers this while the roster is too small for two teams of six */ turnLimit: 20, np5MaxRarity: 3,
   cost: { 5: 16, 4: 12, 3: 7, 2: 4, 1: 3, 0: 4 },

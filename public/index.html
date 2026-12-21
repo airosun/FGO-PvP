@@ -2225,8 +2225,8 @@ if (typeof module !== 'undefined') module.exports = API; else root.Describe = AP
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>// Structured kits, one per servant, in the order the owner sends them in ("sets").
-// Every number is FGO's, except flat damage and damage cut, which are FGO's ÷ 5 (damage is FGO's formula × 0.2, CFG.dmgScale).
-// HP, heals, Guts, HP regen, Max HP and Burn/Poison/Curse are exact FGO values. Percentages are exact.
+// Every number is FGO's, except anything that works like damage: flat damage, damage cut and Burn/Poison/Curse are FGO's ÷ 5,
+// because damage is FGO's formula × 0.2 (CFG.dmgScale). HP, heals, Guts, HP regen and Max HP are exact FGO values. Percentages are exact.
 // NP damage is the value the servant uses in game (NP5 for 3★ and below, NP1 for 4★ and 5★). v5 / p5 = value at 500% overcharge; the steps between are even.
 // art = the skill icon's file name in public/images/skillIcons (any image type). Until that file exists, a drawn icon stands in.
 // Effect helpers ---------------------------------------------------------------
@@ -2325,10 +2325,10 @@ const KITS = {
     pas: [...pas('Presence Concealment C-', ['starDrop', 5.5]), ...pas('Independent Action A+', ['critDmg', 11]), ...pas('Riding A+', ['quick', 11])],
   },
   219: { // Jeanne d'Arc (Alter) (Berserker)
-    np: { n: 'Völkermord Feuerdrache', tgt: 'one', dmg: 600, oc: [BURN('enemy', 3000, 3, { v5: 5000 })] },
+    np: { n: 'Völkermord Feuerdrache', tgt: 'one', dmg: 600, oc: [BURN('enemy', 600, 3, { v5: 1000 })] },
     sk: [
       sk('Schwarzwald Falke B', 'Evade', 6, [S('trigger', 1, 3, { on: 'turnEnd', label: 'Regeneration (Evade each turn)', eff: [S('evade', 1, 1, { n: 1 })] }), S('npGain', 30, 3)]),
-      sk('Fallen Witch A+', 'Attackup', 5, [S('atk', 20, 3), S('trigger', 1, 3, { p: 500, on: 'cardAfter', label: 'Debuff On Attack (Burn)', eff: [BURN('enemy', 500, 3)] })]),
+      sk('Fallen Witch A+', 'Attackup', 5, [S('atk', 20, 3), S('trigger', 1, 3, { p: 500, on: 'cardAfter', label: 'Debuff On Attack (Burn)', eff: [BURN('enemy', 100, 3)] })]),
       sk('Meurs Où tu Dois EX', 'Busterup', 6, [S('buster', 20, 1), NP('self', 20), { k: 'selfDmg', v: 1000, nonlethal: true }]),
     ],
     pas: pas('Mad Enhancement EX', ['buster', 12]),
@@ -2342,7 +2342,7 @@ window.KITS = KITS;
 
 const CFG = {
   // Servants have their exact FGO ATK and HP. Damage is FGO's formula (ATK × 0.23 × …) times dmgScale, so a servant lasts
-  // a few turns. Flat damage and damage cut are stored ×dmgScale too; heals, Guts, Burn/Poison/Curse and Max HP are exact FGO values.
+  // a few turns. Flat damage, damage cut and Burn/Poison/Curse are stored ×dmgScale too; heals, Guts and Max HP are exact FGO values.
   dmgScale: 0.2,
   costCap: 65, max5: 2, picks: 6, /* fitRoster lowers this while the roster is too small for two teams of six */ turnLimit: 20, np5MaxRarity: 3,
   cost: { 5: 16, 4: 12, 3: 7, 2: 4, 1: 3, 0: 4 },
