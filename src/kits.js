@@ -99,7 +99,7 @@ const KITS = {
     pas: [...pas('Presence Concealment C-', ['starDrop', 5.5]), ...pas('Independent Action A+', ['critDmg', 11]), ...pas('Riding A+', ['quick', 11])],
   },
   219: { // Jeanne d'Arc (Alter) (Berserker)
-    np: { n: 'Völkermord Feuerdrache', tgt: 'one', dmg: 600, oc: [BURN('enemy', 600, 3, { v5: 1000 })] },
+    np: { n: 'Völkermord Feuerdrache', tgt: 'one', dmg: 1000, oc: [BURN('enemy', 600, 3, { v5: 1000 })] },
     sk: [
       sk('Schwarzwald Falke B', 'Evade', 6, [S('trigger', 1, 3, { on: 'turnEnd', label: 'Regeneration (Evade each turn)', eff: [S('evade', 1, 1, { n: 1 })] }), S('npGain', 30, 3)]),
       sk('Fallen Witch A+', 'Attackup', 5, [S('atk', 20, 3), S('trigger', 1, 3, { p: 500, on: 'cardAfter', label: 'Debuff On Attack (Burn)', eff: [BURN('enemy', 100, 3)] })]),

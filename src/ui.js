@@ -294,7 +294,7 @@ function npCard(d, n) {
   const npCol = { Buster: 'B', Arts: 'A', Quick: 'Q' }[d.np] || '';
   return n.none ? `<div class="kcard np"><div class="khead"><b>${esc(n.name)}</b></div>${kitLines(n.lines)}</div>`
     : `<div class="kcard np ${npCol}"><div class="khead"><b>${esc(n.name)}</b><span class="kpill ${npCol}">${esc(d.np)}</span><span class="kpill">${esc(n.target)}</span><span class="kpill">NP${E.npLevel({ d })}</span></div>
-      ${kitLines(n.lines)}${n.oc.length ? `<p class="koc">Overcharge${n.ocNote ? ' <small>(grows with overcharge level)</small>' : ''}</p>${kitLines(n.oc)}` : ''}</div>`;
+      ${kitLines(n.lines)}${n.oc.length ? `<p class="koc">Overcharge${n.ocNote ? ' <small>(values at 100% / 200% / 300% / 400% / 500%)</small>' : ''}</p>${kitLines(n.oc)}` : ''}</div>`;
 }
 function skillCard(raw, sk) {
   return `<div class="kcard"><div class="khead">${I.skillIcon(raw)}<b>${esc(sk.name)}</b><span class="kpill">CD ${sk.cd}</span></div>${kitLines(sk.lines)}${sk.ranks.map((r, k) => `<p class="koc">Rank Up ${k + 1}</p>${kitLines(r)}`).join('')}</div>`;

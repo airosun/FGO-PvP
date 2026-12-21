@@ -1845,13 +1845,13 @@ const PCT = {
   npGain: 'NP gain', ndGain: 'NP gain when hit', debuffRes: 'Debuff resistance', debuffSuccess: 'Debuff success rate',
   buffSuccess: 'Buff success rate', buffRecv: 'Success rate of buffs received', healRecv: 'Healing received', healGiven: 'Healing given',
   mentalRes: 'Mental debuff resistance', mentalSuccess: 'Mental debuff success rate', atkDebuffRes: 'ATK-down resistance',
-  deathRes: 'Death resistance', deathSuccess: 'Death success rate', stripRes: 'Buff-removal resistance', busterRes: 'Buster resistance',
+  deathRes: 'Instant Death resistance', deathSuccess: 'Instant Death success rate', stripRes: 'Buff-removal resistance', busterRes: 'Buster resistance',
   artsRes: 'Arts resistance', quickRes: 'Quick resistance', burnDmg: 'Burn damage', critDmgTaken: 'Critical damage taken',
   critRes: 'Chance of being critically hit',
 };
 const FLAG = {
   evade: 'Evade', invincible: 'Invincible', ignoreInv: 'Ignore Invincible', sureHit: 'Sure Hit', ignoreDef: 'Ignore DEF',
-  taunt: 'Taunt', debuffImmune: 'Debuff immunity', buffBlock: 'Buff Block', deathImmune: 'Immune to Death',
+  taunt: 'Taunt', debuffImmune: 'Debuff Immunity', buffBlock: 'Buff Block', deathImmune: 'Instant Death Immunity',
   allBuster: 'All Command Cards become Buster', trueInvincible: 'Anti-Enforcement DEF (blocks the next hit completely, even through Ignore Invincible)', curseNoDeath: "Curse damage can't defeat {O}", npToArts: 'NP card becomes Arts', noCards: "Can't be dealt Command Cards",
 };
 const CTRL = { stun: 'Stun', charm: 'Charm', bind: 'Bind', petrify: 'Petrify', sleep: 'Sleep', pigify: 'Pigify', skillSeal: 'Skill Seal', npSeal: 'NP Seal', terror: 'Terror' };
@@ -1866,6 +1866,10 @@ const STATUSADJ = { evade: 'Evading', invincible: 'Invincible', burn: 'Burned', 
 const TRAITNAME = { 'Trait 3121': 'Under the Moonlight', 'Trait 3122': 'Under the Sun', 'Trait 600700': 'Jekyll', 'Trait 600710': 'Hyde', 'Trait 2501300': 'Wandjina', 'Trait 10052': 'Electric Erosion', 'Trait 10039': 'Past Alteration' };
 const COND_TEXT = { 'Trait 3121': 'only while Under the Moonlight', 'Trait 3122': 'only while Under the Sun', 'Trait 600700': 'only as Jekyll', 'Trait 600710': 'only as Hyde', 'Trait 2501300': 'Wandjina only' };
 const tname = x => TRAITNAME[x] || x;
+const ALIGNS = new Set(['Good', 'Evil', 'Lawful', 'Chaotic', 'Neutral', 'Balanced', 'Summer']);
+const ALLY_TO = new Set(['ally', 'allies', 'others', 'alliesBut', 'firstOther', 'lastOther', 'randomAlly', 'lowestHpAlly']);
+const GRANT = new Set(['evade', 'invincible', 'ignoreInv', 'sureHit', 'ignoreDef', 'taunt', 'debuffImmune', 'deathImmune', 'trueInvincible']);
+const enemyKind = x => ({ 'Man Attribute': 'Man-attribute', 'Sky Attribute': 'Sky-attribute', 'Earth Attribute': 'Earth-attribute', 'Star Attribute': 'Star-attribute', 'Beast Attribute': 'Beast-attribute', Divinity: 'Divine' })[x] || (ALIGNS.has(x) ? x + '-aligned' : tname(x));
 const MARKNAME = { 3121: 'Under the Moonlight', 3122: 'Under the Sun', 2386: 'all Growth stacks (and their NP resistance)', 2872: 'all Manuscript Complete stacks' };
 
 const num = v => { const r = Math.round(v * 10) / 10; return Number.isInteger(r) ? String(r) : r.toFixed(1); };
@@ -1886,15 +1890,15 @@ function conds(e) {
   const c = [];
   if (e.cond === 'Wrath Of The Enshrined Deity') c.push("only allies with Enshrined Deity's Anger");
   else if (e.cond && COND_TEXT[e.cond]) c.push(COND_TEXT[e.cond]);
-  else if (e.cond) c.push(/ On Field$/.test(e.cond) ? `only if ${e.cond.replace(/ On Field$/, '')} is on your field` : `${e.cond} only`);
+  else if (e.cond) c.push(/ On Field$/.test(e.cond) ? `only if ${e.cond.replace(/ On Field$/, '')} is on your field` : `${ALIGNS.has(e.cond) ? e.cond + '-aligned' : e.cond} ${ALLY_TO.has(e.to) ? 'allies' : e.to === 'self' ? '' : 'enemies'} only`.replace('  ', ' '));
   if (e.condAny) c.push(`${e.condAny.join(' or ')} only`);
   if (e.foeOnField) c.push(`only if an enemy ${e.foeOnField} is on the field`);
   if (e.condNot) c.push(...e.condNot.map(x => /^Immune to /i.test(x) ? `no effect on servants immune to ${x.replace(/^Immune to /i, '')}` : `no effect on ${x} servants`));
   if (e.align) c.push(`${e.align} only`);
   if (e.alignNone) c.push(`not ${e.alignNone.join(' or ')}`);
   if (e.attr) c.push(`${e.attr} attribute only`);
-  if (e.field) c.push(`only on ${e.field.map(f => FIELDN[f] || f).join(' or ')}`);
-  if (e.onField) c.push(`only while the field is ${e.onField.map(f => FIELDN[f] || f).join(' or ')}`);
+  if (e.field) c.push(`only on ${e.field.map(f => FIELDN[f] || f).join(' or ')} battlefields`);
+  if (e.onField) c.push(`only on ${e.onField.map(f => FIELDN[f] || f).join(' or ')} battlefields`);
   if (e.ifAllyAttr) c.push(`if an ally is ${e.ifAllyAttr} attribute`);
   if (e.ifAlliesFullHp) c.push('only if every ally on the field is at full HP');
   if (e.minAffection != null) c.push(`only at Affection Lv ${e.minAffection}+`);
@@ -1914,8 +1918,14 @@ function conds(e) {
   if (e.p != null && e.p < 100 && e.k !== 'death') c.push(`${num(e.p)}% chance`);
   return c;
 }
-// value with overcharge range, e.g. "+20% (up to +40% at max overcharge)"
-function ocRange(e, v, key, fmt) { return e[key] != null && e[key] !== v ? ` (${fmt(e[key])} at 500% overcharge)` : ''; }
+// Every effect reads the same way: a verb, what it changes and by how much, then · who · how long · conditions.
+// A value that grows with overcharge lists all five levels: 100% / 125% / 150% / 175% / 200%.
+const steps = (a, b) => [0, 1, 2, 3, 4].map(i => Math.round((a + (b - a) * i / 4) * 100) / 100);
+function ocVals(e, key, f) { const b = e[key === 'v' ? 'v5' : key + '5']; return b == null || b === e[key] ? f(e[key]) : steps(e[key], b).map(f).join(' / '); }
+function ocRange(e, v, key, fmt) { return e[key] != null && e[key] !== v ? ` (overcharge: ${steps(v, e[key]).map(fmt).join(' / ')})` : ''; }
+const lc = s => /^(Buster|Arts|Quick|Extra|NP|ATK|DEF)\b/.test(s) ? s : s[0].toLowerCase() + s.slice(1);
+const pctVal = e => ocVals(e, 'v', x => num(Math.abs(x)) + '%');
+const upDown = (e, what) => `${(e.v5 ?? e.v) >= 0 && e.v >= 0 ? 'Increase' : 'Reduce'} ${what} by ${pctVal(e)}`;
 
 function buffWhat(e) {
   const s = e.s, v = e.v;
@@ -1928,13 +1938,14 @@ function buffWhat(e) {
     if (e.perField) return `${PCT[s]} +${num(e.perField.add)}% for each ${e.perField.trait === 'Servant' ? 'enemy' : e.perField.trait} on the field${e.perField.who === 'enemies' ? '' : ' (both sides)'}` + (v ? ` (plus ${sign(v)}%)` : '');
     if (e.label === 'Bewitchment' || e.label === 'Electric Erosion') return `${e.label} (${PCT[s]} ${sign(v)}%)`;
     const cardTxt = e.s === 'critDmg' && e.cards ? ` with ${e.cards.map(c => ({ Q: 'Quick', A: 'Arts', B: 'Buster' })[c]).join('/')} cards` : '';
-    const vsTxt = e.vs ? ` against ${tname(e.vs).replace(/^Man Attribute$/, 'Man-attribute')} enemies` : e.statusAny ? ` against ${e.statusAny.map(x => STATUSADJ[x] || x).join(' or ')} enemies` : '';
+    const vsTxt = e.vs ? ` against ${enemyKind(e.vs)} enemies` : e.statusAny ? ` against ${e.statusAny.map(x => STATUSADJ[x] || x).join(' or ')} enemies` : '';
     if (e.label === "Enshrined Deity's Anger") return `Enshrined Deity's Anger (${PCT[s]} ${sign(v)}%)`;
-    return `${PCT[s]} ${sign(v)}%${cardTxt}${vsTxt}` + ocRange(e, v, 'v5', x => sign(x) + '%');
+    return upDown(e, lc(PCT[s]) + cardTxt.replace(' with ', ' of ') + vsTxt);
   }
+  if (GRANT.has(s)) return `Grant ${FLAG[s]}`;
   if (FLAG[s]) return FLAG[s];
   switch (s) {
-    case 'dmgPlus': return `Deals ${sign(v)} damage per attack` + ocRange(e, v, 'v5', sign);
+    case 'dmgPlus': return `${v >= 0 ? 'Increase' : 'Reduce'} damage dealt by ${ocVals(e, 'v', x => num(Math.abs(x)))}`;
     case 'ignoreDmgCut': return 'Ignores the target\'s Damage Cut';
     case 'evadeLethal': return 'Evades a hit that would defeat {O}';
     case 'pierceTrueInv': return 'Pierces Anti-Enforcement DEF (not Evade)';
@@ -1976,13 +1987,13 @@ function buffWhat(e) {
     case 'noHeal': return 'Recovery Disabled (can\'t restore HP)';
     case 'npDmgRes': return v < 0 ? `NP damage taken +${num(-v)}%` : `NP damage taken −${num(v)}%`;
     case 'lockHand': return 'Locks your current Command Cards: the same hand returns each turn (breaks if your field changes)';
-    case 'dmgCut': return `Damage Cut ${num(v)} per hit` + ocRange(e, v, 'v5', num);
-    case 'dmgTakenPlus': return `Takes ${sign(v)} damage from every attack` + ocRange(e, v, 'v5', sign);
-    case 'maxHp': return `Max HP ${sign(v)}` + ocRange(e, v, 'v5', sign);
-    case 'hpRegen': return `Restore ${num(v)} HP each turn` + ocRange(e, v, 'v5', num);
-    case 'npRegen': return `NP +${num(v)}% each turn`;
-    case 'starRegen': return `Gain ${num(v)} stars each turn` + ocRange(e, v, 'v5', num);
-    case 'ocUp': return `Next NP overcharge +${num(v * 100)}%`;
+    case 'dmgCut': return `Reduce damage taken by ${ocVals(e, 'v', num)}`;
+    case 'dmgTakenPlus': return `Increase damage taken by ${ocVals(e, 'v', num)}`;
+    case 'maxHp': return `${v >= 0 ? 'Increase' : 'Reduce'} max HP by ${ocVals(e, 'v', x => num(Math.abs(x)))}`;
+    case 'hpRegen': return `Recover ${ocVals(e, 'v', num)} HP each turn`;
+    case 'npRegen': return `Charge NP gauge by ${ocVals(e, 'v', x => num(x) + '%')} each turn`;
+    case 'starRegen': return `Gain ${ocVals(e, 'v', num)} critical stars each turn`;
+    case 'ocUp': return `Overcharge the next NP by ${num(v)} stage${v === 1 ? '' : 's'}`;
     case 'busterAtkNp': return `NP +${num(v)}% each time this servant attacks with a Buster card`;
     case 'npOnBurnHit': return `NP +${num(v)}% per hit on a Burned enemy`;
     case 'curseOnAttack': return `Attacks inflict Curse (${num(v)} damage per turn)`;
@@ -1992,7 +2003,7 @@ function buffWhat(e) {
     case 'special': {
       if (e.perMarkOp) return `+${num(e.perMarkOp.add)}% damage per ${({ 'Burning Love': 'Flames of Love' })[e.vs] || e.vs || 'stack'} stack on the target (up to ${e.perMarkOp.max})`;
       const vs = (e.vsList && e.vsList.join(' or ')) || e.vs || (e.status ? { burn: 'Burned', poison: 'Poisoned', curse: 'Cursed' }[e.status] : '') || e.alignVs || 'targets';
-      return `${sign(v)}% damage against ${tname(vs)} enemies` + ocRange(e, v, 'v5', x => sign(x) + '%');
+      return upDown(e, `damage against ${enemyKind(vs)} enemies`);
     }
     case 'specialDef': return `Takes −${num(v)}% damage from ${e.vs || 'some'} enemies`;
     case 'trait': if (e.marks && e.marks.includes(2885)) return 'Magic Bullet (max 20). Each Quick/Arts/Buster attack spends 1 for ATK +50% on that attack; the Extra Attack spends all of them, +50% each';
@@ -2058,18 +2069,19 @@ function line0(e, ctx = {}) {
         if (e.vsAny) when += ` against ${e.vsAny.join('/')} targets`;
         if (e.chance != null) when += ` (${num(e.chance)}% chance${e.label === 'Confusion' && !e.keep ? ', ends once it triggers' : ''})`;
         const sp = span(e);
-        const r = { text: `${when}${sp && !once ? ` (${sp})` : ''}:` };
+        const meta = [!ctx.inTrigger && !ctx.self && WHO[e.to], sp && !once && sp].filter(Boolean);
+        const r = { text: `${when}${meta.length ? ' · ' + meta.join(' · ') : ''}` };
         r.sub = (e.eff || []).map(x => line(x, { inTrigger: true, all: ctx.all })).filter(Boolean);
         return r;
       }
       return wrap(buffWhat(e));
     }
-    case 'np': return wrap(`NP +${num(e.v)}%` + ocRange(e, e.v, 'v5', x => '+' + num(x) + '%'));
+    case 'np': return wrap(`Charge NP gauge by ${ocVals(e, 'v', x => num(x) + '%')}`);
     case 'oneOf': { const tot = e.opts.reduce((a, o) => a + o.w, 0); return { text: 'One of these at random:', sub: e.opts.flatMap(o => o.e.map(x => { const l = line(x); return l && { ...l, text: `${num(o.w / tot * 100)}%: ${l.text}` }; })).filter(Boolean) }; }
     case 'stars': if (e.v < 0) return { text: `Lose ${num(-e.v)} of your stars` };
-      return wrap(`Gain ${num(e.v)} stars` + ocRange(e, e.v, 'v5', num));
-    case 'heal': return wrap(e.pct ? `Restore ${num(e.pct)}% of max HP` : `Restore ${num(e.v)} HP` + ocRange(e, e.v, 'v5', num));
-    case 'guts': return wrap(`Guts: revive with ${num(e.hp)} HP` + ocRange(e, e.hp, 'hp5', num), []);
+      return wrap(`Gain ${ocVals(e, 'v', num)} critical stars`);
+    case 'heal': return wrap(e.pct ? `Recover ${num(e.pct)}% of max HP` : `Recover ${ocVals(e, 'v', num)} HP`);
+    case 'guts': return wrap(`Grant Guts (revive with ${ocVals(e, 'hp', num)} HP)`, []);
     case 'cleanse':
       if (e.marks) {
         const tgt = (ctx.all || []).find(x => x.k === 'buff' && x.marks && x.marks.some(m => e.marks.includes(m)));
@@ -2077,7 +2089,7 @@ function line0(e, ctx = {}) {
         if (tgt && tgt.hidden) return null;
         return { text: nm ? `Removes ${nm}` : tgt ? `Ends the ${buffWhat(tgt)} effect above` : 'Ends the effect above' };
       }
-      return wrap(`Remove ${e.count ? `up to ${e.count} ` : ''}${(e.cats || ['debuff']).map(c => CAT[c] || c).join(', ')}`);
+      return wrap(`Remove ${e.count ? `up to ${e.count} ` : ''}${(e.cats || ['debuff']).map(c => CAT[c] || c).join(', ')}`); // e.g. Remove debuffs
     case 'strip': {
       const cats = e.which === 'def' ? ['defUp'] : (e.cats || ['buff']);
       return wrap(`Remove ${e.which === 'one' ? 'one of ' : e.count ? `up to ${e.count} ` : ''}${cats.map(c => CAT[c] || c).join(', ')}`);
@@ -2088,17 +2100,17 @@ function line0(e, ctx = {}) {
       const sub = e.kind === 'skillSeal' ? " (can't use skills)" : e.kind === 'npSeal' ? " (can't use NP)" : e.kind === 'charm' ? " (can't act)" : ['stun', 'bind', 'petrify', 'sleep', 'pigify'].includes(e.kind) ? " (can't act)" : '';
       const t = e.selfInflicted ? e.t : Math.min(e.t, 1);
       const extra = e.p5 != null ? [`up to ${num(e.p5)}% at 500% overcharge`] : [];
-      return wrap(`${nm}${sub}`, extra, { ...e, t });
+      return wrap(`Inflict ${nm}${sub}`, extra, { ...e, t });
     }
-    case 'dot': return wrap(`${DOT[e.kind] || e.kind}: ${num(e.v)} damage per turn` + ocRange(e, e.v, 'v5', num));
-    case 'drain': return wrap(`NP −${num(e.v)}%`);
+    case 'dot': return wrap(`Inflict ${DOT[e.kind] || e.kind} (${ocVals(e, 'v', num)} damage per turn)`);
+    case 'drain': return wrap(`Reduce NP gauge by ${num(e.v)}%`);
     case 'death': {
-      const r = wrap(`Instant death (${num(e.p)}% rate${e.p5 != null ? `, up to ${num(e.p5)}% at 500% overcharge` : ''}; multiplied by the target's own Death Rate)`, []);
+      const r = wrap(`Chance to inflict Instant Death: ${ocVals(e, 'p', x => num(x) + '%')} (times the target's Death Rate)`, []);
       if (e.onKill) r.sub = e.onKill.map(x => line(x, { inTrigger: true })).map(x => ({ ...x, text: 'If it lands: ' + x.text }));
       return r;
     }
     case 'delayed': { const r = { text: `After ${e.after} turn${e.after === 1 ? '' : 's'} (at the end of that turn):` }; r.sub = (e.eff || []).map(x => line(x, { inTrigger: true })).filter(Boolean); return r; }
-    case 'selfDmg': return { text: `Lose ${num(e.v)} HP${e.nonlethal ? " (can't drop below 1)" : ''}` };
+    case 'selfDmg': return { text: `Lose ${num(e.v)} HP${e.nonlethal ? " (can't drop below 1)" : ''}${ctx.inTrigger ? '' : ' · self'}` };
     case 'koSelf': return { text: 'Defeats {R} (Guts can save {O})' };
     case 'cdReduce': return wrap(`Skill cooldowns −${e.v}`);
     case 'field': return { text: `Battlefield becomes ${FIELDN[e.name] || e.name} for ${turns(e.t)}${e.endsOnDeath ? ' (ends if this servant is defeated)' : ''}` };
@@ -2169,9 +2181,10 @@ function describeKit(kit, d) {
       const target = np.tgt === 'all' ? 'all enemies' : np.tgt === 'one' ? 'one enemy' : 'no damage';
       const L = [];
       L.push(...lines(np.pre));
-      L.push(...lines(np.ocPre)); // applied before the damage; each shows its overcharge range
+      const ocL = lines(np.ocPre).map(l => ({ ...l, text: l.text.replace(/^([^·]+)/, m => m.trim() + ' (activates first) ') }));
+      const L2 = [];
       if (np.tgt !== 'none' && np.dmg) {
-        let t = `Deals ${num(np.dmg)}% damage to ${target}`;
+        let t = `Deal ${num(np.dmg)}% damage to ${target}`;
         if (np.ocDmg) t += ` (${num(np.dmg + np.ocDmg.v)}% to ${num(np.dmg + np.ocDmg.v5)}% with overcharge)`;
         const x = [];
         if (np.special && np.special.per) {
@@ -2179,16 +2192,18 @@ function describeKit(kit, d) {
           x.push(`+${num(sp.per)}% damage for each ${sp.label || sp.anyOf.join('/')} on the target (up to ${sp.max}, so up to ${num(sp.v + sp.per * sp.max)}%)`);
         } else if (np.special) {
           const vs = np.special.vs || ({ burn: 'Burned', poison: 'Poisoned', curse: 'Cursed', bind: 'Bound' }[np.special.status]) || (np.special.anyOf && np.special.anyOf.map(x => STATUSADJ[x] || (x === 'Marking' ? 'Marked' : x)).join(' or ')) || (np.special.rarity && np.special.rarity.map(r => r + '★').join(' or ')) || '';
-          x.push(`${num(np.special.v)}%${np.special.v5 ? `–${num(np.special.v5)}%` : ''} damage against ${vs} enemies`);
+          const sp = `Deal ${ocVals(np.special, 'v', x => num(x) + '%')} extra damage to ${enemyKind(vs)} enemies`;
+          if (np.special.v5 != null && np.special.v5 !== np.special.v) ocL.push({ text: sp }); else L2.push({ text: sp });
         }
         if (np.affectionDmg) x.push(`+${num(np.affectionDmg)}% per Affection level above 1`);
         if (np.selfStack) x.push(`+${num(np.selfStack.per)}% damage for each ${np.selfStack.name} stack on {O} (up to ${np.selfStack.max}, so up to ×${num(1 + np.selfStack.per * np.selfStack.max / 100)})`);
         if (np.lowHp) x.push(`more damage the lower this servant's HP (up to +${num(np.lowHp)}%)`);
-        if (np.ignoreDef || np.ignoreDefUp) x.push("ignores the target's DEF buffs");
-        L.push({ text: t + (x.length ? ` · ${x.join(' · ')}` : '') });
+        if (np.ignoreDef || np.ignoreDefUp) x.push("ignores DEF buffs");
+        L.push({ text: t + (x.length ? ` · ${x.join(' · ')}` : '') }, ...L2);
       }
       L.push(...lines(np.post));
-      out.np = { name: np.n, card, target, level: d && d.npl, lines: L, oc: lines(np.oc), ocNote: (np.oc || []).some(e => e.v5 != null || e.hp5 != null || e.p5 != null) };
+      const oc = [...ocL, ...lines(np.oc)];
+      out.np = { name: np.n, card, target, level: d && d.npl, lines: L, oc, ocNote: oc.some(l => / \/ .* \/ /.test(l.text)) };
     }
   }
   if (kit.fullness) out.passives.push({ text: 'Fullness gauge for every ally on {P} team (0–4, Super Giants 0–8): meals fill it, each attack digests 1, full allies can\'t eat' });
@@ -2197,7 +2212,9 @@ function describeKit(kit, d) {
   for (const p of kit.pas || []) {
     const e = Array.isArray(p) ? { k: 'buff', to: 'self', s: p[0], v: p[1] } : { k: 'buff', to: 'self', ...p };
     if (e.s === 'territory') { out.passives.push({ text: `Territory Defense: attack hits that land on an ally (not this servant) are held to ${num(e.v)} damage`, sub: [{ text: `${e.n} uses for the whole battle; blocked hits and Poison/Curse damage don't use one, and a revive doesn't refill them` }] }); continue; }
-    const l = line(e, { self: true }); if (l && e.from) l.text = `${e.from}: ${l.text}`; if (l) out.passives.push(l); // hidden passives aren't listed
+    const l = line(e, { self: true }); if (!l) continue; // hidden passives aren't listed
+    const prev = out.passives[out.passives.length - 1];
+    if (e.from && prev && prev.from === e.from) prev.sub.push(l); else out.passives.push(e.from ? { text: e.from, from: e.from, sub: [l] } : l);
   }
   const gender = d && d.gender;
   for (const sk of out.skills) { pronounLines(sk.lines, gender); for (const r of sk.ranks || []) pronounLines(r, gender); }
@@ -2325,7 +2342,7 @@ const KITS = {
     pas: [...pas('Presence Concealment C-', ['starDrop', 5.5]), ...pas('Independent Action A+', ['critDmg', 11]), ...pas('Riding A+', ['quick', 11])],
   },
   219: { // Jeanne d'Arc (Alter) (Berserker)
-    np: { n: 'Völkermord Feuerdrache', tgt: 'one', dmg: 600, oc: [BURN('enemy', 600, 3, { v5: 1000 })] },
+    np: { n: 'Völkermord Feuerdrache', tgt: 'one', dmg: 1000, oc: [BURN('enemy', 600, 3, { v5: 1000 })] },
     sk: [
       sk('Schwarzwald Falke B', 'Evade', 6, [S('trigger', 1, 3, { on: 'turnEnd', label: 'Regeneration (Evade each turn)', eff: [S('evade', 1, 1, { n: 1 })] }), S('npGain', 30, 3)]),
       sk('Fallen Witch A+', 'Attackup', 5, [S('atk', 20, 3), S('trigger', 1, 3, { p: 500, on: 'cardAfter', label: 'Debuff On Attack (Burn)', eff: [BURN('enemy', 100, 3)] })]),
@@ -4732,7 +4749,7 @@ function npCard(d, n) {
   const npCol = { Buster: 'B', Arts: 'A', Quick: 'Q' }[d.np] || '';
   return n.none ? `<div class="kcard np"><div class="khead"><b>${esc(n.name)}</b></div>${kitLines(n.lines)}</div>`
     : `<div class="kcard np ${npCol}"><div class="khead"><b>${esc(n.name)}</b><span class="kpill ${npCol}">${esc(d.np)}</span><span class="kpill">${esc(n.target)}</span><span class="kpill">NP${E.npLevel({ d })}</span></div>
-      ${kitLines(n.lines)}${n.oc.length ? `<p class="koc">Overcharge${n.ocNote ? ' <small>(grows with overcharge level)</small>' : ''}</p>${kitLines(n.oc)}` : ''}</div>`;
+      ${kitLines(n.lines)}${n.oc.length ? `<p class="koc">Overcharge${n.ocNote ? ' <small>(values at 100% / 200% / 300% / 400% / 500%)</small>' : ''}</p>${kitLines(n.oc)}` : ''}</div>`;
 }
 function skillCard(raw, sk) {
   return `<div class="kcard"><div class="khead">${I.skillIcon(raw)}<b>${esc(sk.name)}</b><span class="kpill">CD ${sk.cd}</span></div>${kitLines(sk.lines)}${sk.ranks.map((r, k) => `<p class="koc">Rank Up ${k + 1}</p>${kitLines(r)}`).join('')}</div>`;
