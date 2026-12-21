@@ -153,8 +153,8 @@ function lineup(team, R, KITS) {
 const alive = (g, p) => E.front(g, p).filter(u => !u.dead);
 const hpFrac = u => Math.max(0, u.hp) / E.maxHp(u);
 const isDps = u => { const r = Roles.classify(u.kit, u.sid); return r === 'Main DPS' || r === 'Sub DPS'; };
-function attackPower(u) { return u.d.atk * (1 + E.sumStat(u, 'atk') / 100) * (isDps(u) ? 1.25 : 1) * (u.kit.np && u.kit.np.tgt && u.kit.np.tgt !== 'none' ? 1 : 0.7); }
-function threat(u) { return (u.np >= 100 ? 2 : 1 + u.np / 150) * u.d.atk / 100; }
+function attackPower(u) { return u.d.atk / 100 * (1 + E.sumStat(u, 'atk') / 100) * (isDps(u) ? 1.25 : 1) * (u.kit.np && u.kit.np.tgt && u.kit.np.tgt !== 'none' ? 1 : 0.7); }
+function threat(u) { return (u.np >= 100 ? 2 : 1 + u.np / 150) * u.d.atk / 10000; }
 function walkEffects(list, f) { if (!Array.isArray(list)) return; for (const e of list) { if (!e) continue; f(e); if (e.eff) walkEffects(e.eff, f); } }
 function enemyPriority(u) {
   return threat(u) * 0.45 + (1 - hpFrac(u)) * 0.9 + (isDps(u) ? 0.25 : 0);
@@ -172,7 +172,7 @@ function allySkillValue(skill, target) {
     } else if (e.k === 'np' && !E.hasNoNP(target)) {
       value += (e.v || 0) * (target.np + (e.v || 0) >= 100 ? 0.75 : 0.16) * (isDps(target) ? 1.2 : 1);
     } else if (e.k === 'heal') {
-      value += Math.min(Math.max(0, E.maxHp(target) - target.hp), e.v || 0) * 0.012;
+      value += Math.min(Math.max(0, E.maxHp(target) - target.hp), e.v || 0) * 0.0012;
     } else if (e.k === 'guts') value += hpFrac(target) < 0.45 ? 8 : 1;
   });
   return value;
@@ -245,7 +245,7 @@ function planSkills(g, p, rng) {
     const cds = mine.map(u => ({ u, w: u.cds.reduce((a, b) => a + Math.min(2, b), 0) * (isDps(u) ? 1.3 : 1) })).sort((a, b) => b.w - a.w)[0];
     if (ms(2) && cds && cds.w >= 3) E.queueMaster(c, p, 2, cds.u.uid);
   } else {
-  if (ms(0) && hurt && E.maxHp(hurt) - hurt.hp > 220) E.queueMaster(c, p, 0, hurt.uid);
+  if (ms(0) && hurt && E.maxHp(hurt) - hurt.hp > 2200) E.queueMaster(c, p, 0, hurt.uid);
   const npNow = mine.filter(u => u.np >= 100 && E.canAct(u)).sort((a, b) => attackPower(b) - attackPower(a))[0];
   if (ms(1) && (npNow || c.turn >= 4)) E.queueMaster(c, p, 1, (npNow || carry).uid);
   if (ms(2)) {

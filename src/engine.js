@@ -3,8 +3,9 @@
 'use strict';
 
 const CFG = {
-  // Damage uses ATK ÷ 500 of the FGO value: the roster stores ATK ÷ 100 (what the game shows), times this.
-  atkScale: 0.2,
+  // Servants have their exact FGO ATK and HP. Damage is FGO's formula (ATK × 0.23 × …) times dmgScale, so a servant lasts
+  // a few turns. Flat damage and damage cut are stored ×dmgScale too; heals, Guts, Burn/Poison/Curse and Max HP are exact FGO values.
+  dmgScale: 0.2,
   costCap: 65, max5: 2, picks: 6, /* fitRoster lowers this while the roster is too small for two teams of six */ turnLimit: 20, np5MaxRarity: 3,
   cost: { 5: 16, 4: 12, 3: 7, 2: 4, 1: 3, 0: 4 },
   // Class affinity uses FGO's chart at full strength (affScale 1). Lower values pull it toward neutral.
@@ -15,7 +16,7 @@ const CFG = {
   deathRate: 0.001,
   cardVal: { B: [1.5, 1.8, 2.1], A: [1, 1.2, 1.4], Q: [0.8, 0.96, 1.12] },
   npBase: { Buster: 1.5, Arts: 1, Quick: 0.8 },
-  busterFirst: 0.5, busterChainAtk: 0.2 / 0.23, /* FGO's flat +20% ATK isn't scaled by its 0.23 damage constant, which our ATK scale leaves out */ extraVal: 2, extraBrave: 3.5,
+  busterFirst: 0.5, busterChainAtk: 0.2 / 0.23, /* FGO adds 20% of ATK, outside its 0.23 constant */ extraVal: 2, extraBrave: 3.5,
   artsChainNp: 20, quickChainStars: 20, quickFirstCrit: 20, overkillNp: 1.5, overkillStar: 30,
   // Stars per enemy hit by card type (NPs too: an AoE NP hitting 3 enemies makes 3×). Star Drop buffs scale these.
   // Star generation per hit (rates in %): p = (servant star rate + card rate × (1 + card buff/100) + Quick-first bonus + crit bonus + star gen buffs) / 100,
@@ -1083,8 +1084,8 @@ function startTurn(g) {
 // ---- Skills
 // ---- Master skills (one set per player)
 const MASTER = [
-  { n: 'Emergency Support', cd: 6, kind: 'ally', icon: 'heal', text: "Recover one servant's HP by 200. Gain 15 critical stars.",
-    e: [{ k: 'heal', to: 'ally', v: 200 }, { k: 'stars', v: 15 }] },
+  { n: 'Emergency Support', cd: 6, kind: 'ally', icon: 'heal', text: "Recover one servant's HP by 2000. Gain 15 critical stars.",
+    e: [{ k: 'heal', to: 'ally', v: 2000 }, { k: 'stars', v: 15 }] },
   { n: 'Mana Enhancement', cd: 8, kind: 'ally', icon: 'atk', text: "500% chance to increase one servant's ATK by 40% (1T). Charge that servant's NP gauge by 10%.",
     e: [{ k: 'buff', to: 'ally', s: 'atk', v: 40, t: 1, p: 500 }, { k: 'np', to: 'ally', v: 10 }] },
   { n: 'Order Change', cd: 7, kind: 'swap', icon: 'swap', text: 'Immediately swap one servant on the field with one in reserve during skill selection. The incoming servant can use skills this phase and takes over the outgoing servant\'s Command Cards this turn.', e: [] },
@@ -1713,7 +1714,7 @@ function critDmgFor(u, t, color) {
   return sumStat(u, 'critDmg', t) - off.reduce((a, b) => a + b.v, 0);
 }
 // ---- Pieces of FGO's damage formula, with its caps
-function dmgAtk(u) { return u.d.atk * CFG.atkScale; }
+function dmgAtk(u) { return u.d.atk * 0.23 * CFG.dmgScale; }
 const classAtk = u => CFG.classAtk[u.cls] || 1;
 const cardFactor = mod => Math.max(0, 1 + Math.min(400, mod) / 100);
 const atkFactor = (up, def) => Math.max(0, 1 + (Math.min(400, up) - Math.min(100, def)) / 100);
