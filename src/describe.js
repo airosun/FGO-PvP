@@ -253,8 +253,7 @@ function line0(e, ctx = {}) {
     case 'dot': return wrap(`${DOT[e.kind] || e.kind}: ${num(e.v)} damage per turn` + ocRange(e, e.v, 'v5', num));
     case 'drain': return wrap(`NP −${num(e.v)}%`);
     case 'death': {
-      const p = e.p * 0.1;
-      const r = wrap(`Instant death (${num(p)}% base chance${e.p5 != null ? `, up to ${num(e.p5 * 0.1)}% at 500% overcharge` : ''})`, []);
+      const r = wrap(`Instant death (${num(e.p)}% rate${e.p5 != null ? `, up to ${num(e.p5)}% at 500% overcharge` : ''}, times the target's death rate, usually 0.1%)`, []);
       if (e.onKill) r.sub = e.onKill.map(x => line(x, { inTrigger: true })).map(x => ({ ...x, text: 'If it lands: ' + x.text }));
       return r;
     }

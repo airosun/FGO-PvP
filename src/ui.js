@@ -693,8 +693,8 @@ function chainPreview() {
   const bits = [];
   const mighty = full && new Set(cols).size === 3;
   if (mighty) bits.push('Mighty Chain: every card gets the Buster, Arts and Quick first-card bonuses and +20% crit chance on these 3 cards');
-  else if (on[0]) bits.push({ B: 'Buster first: +0.5 card value on every card', A: 'Arts first: +1 NP value on every card', Q: 'Quick first: +20% stars on every card' }[cols[0]]);
-  if (full && cols.every(c => c === cols[0])) bits.push({ B: 'Buster Chain: +20% of ATK per Buster card', A: 'Arts Chain: +20% NP to each attacker right away (before any card resolves)', Q: 'Quick Chain: +20% crit chance on these 3 cards and +20 stars next turn' }[cols[0]]);
+  else if (on[0]) bits.push({ B: 'Buster first: +0.5 card value on every card', A: 'Arts first: +1 NP value on every card', Q: 'Quick first: +20% star rate and +20% crit chance on every card' }[cols[0]]);
+  if (full && cols.every(c => c === cols[0])) bits.push({ B: 'Buster Chain: +20% of ATK per Buster card', A: 'Arts Chain: +20% NP to each attacker right away (before any card resolves)', Q: 'Quick Chain: +20 stars next turn' }[cols[0]]);
   if (full && u.sel.every(s => s.card.uid === u.sel[0].card.uid)) bits.push('Brave Chain: Extra Attack in slot 4');
   const npsIn = u.sel.filter((s, i) => s.card.type === 'NP' && on[i]).length;
   if (npsIn > 1) bits.push(`NP chain: each later NP gets +100% overcharge`);
@@ -1400,10 +1400,10 @@ function render() {
 function affinityChart() {
   const C = E.CLASS_LIST;
   const cell = (a, d) => { const m = E.classMult({ cls: a }, { cls: d }); const k = m > 1.001 ? 'up' : m < 0.999 ? 'down' : 'even'; return `<td class="${k}" title="${a} attacking ${d}: ${m}×">${k === 'even' ? '' : m}</td>`; };
-  return `<p class="hint">Damage multiplier when the row class attacks the column class. FGO's chart pulled halfway to neutral for PvP: 2× becomes 1.5×, 1.5× becomes 1.25×, 0.5× becomes 0.75×. Blank = 1×.</p>
+  return `<p class="hint">Damage multiplier when the row class attacks the column class. This is FGO's own chart. Blank = 1×.</p><p class="hint">Each class also has a built-in damage multiplier: Berserker, Ruler and Avenger 1.1×; Lancer 1.05×; Archer 0.95×; Caster and Assassin 0.9×; everyone else 1×.</p>
     <div class="affwrap"><table class="afftable"><thead><tr><th scope="col"><span class="sr">Attacker \\ defender</span></th>${C.map(c => `<th scope="col" title="${c}">${CI(c)}</th>`).join('')}</tr></thead>
     <tbody>${C.map(a => `<tr><th scope="row">${CI(a)}<span>${a}</span></th>${C.map(d => cell(a, d)).join('')}</tr>`).join('')}</tbody></table></div>
-    <ul class="triangles"><li><b>Knights:</b> Saber › Lancer › Archer › Saber</li><li><b>Cavalry:</b> Rider › Caster › Assassin › Rider</li><li><b>Extra I:</b> Ruler › Moon Cancer › Avenger › Ruler; Rulers take reduced damage from the six base classes</li><li><b>Extra II:</b> Alter Ego › Foreigner › Pretender › Alter Ego; Alter Ego half-beats Cavalry and is weak into Knights, Pretender the reverse</li><li><b>Beast I</b> (Sodom's Beast): 1.25× into the seven standard classes (1.5× into Berserker) and takes 0.75× from them; deals 0.75× to and takes 1.5× from every Extra class</li><li><b>Beast II</b> (Space Ereshkigal): 1.25× into Ruler, Moon Cancer, Alter Ego, Foreigner and Pretender and takes 0.75× from them; Avengers beat them (1.5× taken, 0.75× dealt); neutral to everyone else, Berserker included</li><li><b>Berserker:</b> deals and takes extra damage against everyone, except Shielder (neutral when Berserker attacks) and Foreigner (resists Berserkers and hits them hard)</li></ul>`;
+    <ul class="triangles"><li><b>Knights:</b> Saber › Lancer › Archer › Saber</li><li><b>Cavalry:</b> Rider › Caster › Assassin › Rider</li><li><b>Extra I:</b> Ruler › Moon Cancer › Avenger › Ruler; Rulers take reduced damage from the six base classes</li><li><b>Extra II:</b> Alter Ego › Foreigner › Pretender › Alter Ego; Alter Ego half-beats Cavalry and is weak into Knights, Pretender the reverse</li><li><b>Beast I</b> (Sodom's Beast): 1.5× into the six base classes (2× into Berserker) and takes 0.5× from all seven; deals 0.5× to and takes 2× from Ruler, Avenger, Moon Cancer, Alter Ego, Foreigner and Pretender</li><li><b>Beast II</b> (Space Ereshkigal): 1.5× into Ruler, Moon Cancer, Alter Ego, Foreigner and Pretender and takes 0.5× from them; Avengers beat them (2× taken, 0.5× dealt); neutral to everyone else, Berserker included</li><li><b>Berserker:</b> deals 1.5× to and takes 2× from almost everyone, except Shielder and Beast II (neutral both ways), Foreigner and Beast I (Berserker deals only 0.5× to them)</li></ul>`;
 }
 function renderSetup() {
   if (app.browse) return renderBrowse('Before the draft');
@@ -1413,7 +1413,7 @@ function renderSetup() {
     <div class="opt-row"><button class="toggle" data-act="toggle-seals" role="switch" aria-checked="${app.opts.seals}"><span class="knob" aria-hidden="true"></span><span><b>Command Seals</b> ${app.opts.seals ? 'on' : 'off'}</span></button><span class="hint">Once per game, each player can fully heal a servant or give one +100% NP, on the field or in reserve.</span></div>
     <div class="row"><button class="primary" data-act="start-draft">Start the draft</button><button data-act="quick">Quick start with random teams</button><button data-act="browse-open">Browse servants &amp; kits</button>${ONLINE ? '<button data-act="net-home">Back to online play</button>' : ''}</div>
     <details class="affchart"><summary>Class affinity chart</summary>${affinityChart()}</details>
-    <dl class="rules"><div><dt>Damage</dt><dd>ATK × card value × class and attribute affinity × buffs. Advantage 1.5×, disadvantage 0.75×, Berserker 1.5× both ways.</dd></div>
+    <dl class="rules"><div><dt>Damage</dt><dd>ATK × card value × class multiplier × class and attribute affinity × buffs. Advantage 2×, disadvantage 0.5×; Berserkers deal 1.5× and take 2×.</dd></div>
     <div><dt>NP gauge</dt><dd>NP Charge ATK × card NP value per hit, plus NP Charge DEF per hit taken. AoE NPs earn gauge from every target.</dd></div>
     <div><dt>NP level</dt><dd>3★ and below fire at NP5, 4★ and 5★ at NP1.</dd></div>
     <div><dt>Turn limit</dt><dd>${E.CFG.turnLimit} turns, then most servants left; if tied, the higher average HP % across surviving servants.</dd></div></dl></div>`;

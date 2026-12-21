@@ -5,27 +5,31 @@
 const CFG = {
   costCap: 65, max5: 2, picks: 6, turnLimit: 20, np5MaxRarity: 3,
   cost: { 5: 16, 4: 12, 3: 7, 2: 4, 1: 3, 0: 4 },
-  // Class affinity uses FGO's chart, pulled halfway to neutral for PvP: 2x -> 1.5x, 1.5x -> 1.25x, 0.5x -> 0.75x.
-  affScale: 0.5, attrAdv: 1.1, attrDis: 0.9,
-  deathMult: 0.1, aoeTargets: 3,
+  // Class affinity uses FGO's chart at full strength (affScale 1). Lower values pull it toward neutral.
+  affScale: 1, attrAdv: 1.1, attrDis: 0.9,
+  // Hidden damage multiplier by the attacker's class (cards, NPs and counters). Unlisted classes are 1x.
+  classAtk: { Archer: 0.95, Lancer: 1.05, Caster: 0.9, Assassin: 0.9, Berserker: 1.1, Ruler: 1.1, Avenger: 1.1 },
+  // Instant death = skill's rate x target's death rate x (1 + success buffs - target's resistance). A servant can override it with its own dr.
+  deathRate: 0.001,
   cardVal: { B: [1.5, 1.8, 2.1], A: [1, 1.2, 1.4], Q: [0.8, 0.96, 1.12] },
   npBase: { Buster: 1.5, Arts: 1, Quick: 0.8 },
-  busterFirst: 0.5, busterChainAtk: 0.2, extraVal: 2, extraBrave: 3.5,
-  npVal: { A: 3, Q: 1, B: 0, EX: 1, Arts: 3, Quick: 1, Buster: 0 },
-  slotMult: [1, 1.5, 2], artsFirst: 1, artsChainNp: 20, quickChainStars: 20, quickChainCrit: 20,
+  busterFirst: 0.5, busterChainAtk: 0.2 / 0.23, /* FGO's flat +20% ATK isn't scaled by its 0.23 damage constant, which our ATK scale leaves out */ extraVal: 2, extraBrave: 3.5,
+  artsChainNp: 20, quickChainStars: 20, quickFirstCrit: 20, overkillNp: 1.5, overkillStar: 30,
   // Stars per enemy hit by card type (NPs too: an AoE NP hitting 3 enemies makes 3×). Star Drop buffs scale these.
   // Star generation per hit (rates in %): p = (servant star rate + card rate × (1 + card buff/100) + Quick-first bonus + crit bonus + star gen buffs) / 100,
   // capped at 3 stars per hit; the fraction is the chance of one more star. NPs use the 1st-position card rate.
   // NP gain per hit = floor(floor(NP rate × (first-card bonus + card value × max(1 + card mod, 0)) × enemy mod × (1 + NP gain mod) × crit)),
-  // in hundredths of a percent. The first-card bonus is 1 when the chain opens with an Arts face card (an NP first gives 0).
+  // in hundredths of a percent. The first-card bonus is 1 when the chain opens with an Arts card or Arts NP; NPs themselves never receive it.
   npCardVal: { A: [3, 4.5, 6], Q: [1, 1.5, 2], B: [0, 0, 0], EX: [1, 1, 1] },
+  // The other side's class changes NP gain (attacking it and being hit by it) and star drops, as with FGO enemies.
   enemyNpMod: { Caster: 1.2, 'Moon Cancer': 1.2, Rider: 1.1, Assassin: 0.9, Berserker: 0.8 },
+  enemyStarMod: { Archer: 5, Lancer: -5, Rider: 10, Assassin: -10 },
   cardStarRate: { Q: [80, 130, 180], B: [10, 15, 20], A: [0, 0, 0], EX: [100, 100, 100] }, critStarBonus: 20, starHitCap: 300,
-  // Card buffs also lift a secondary stat at this fraction of their value: Arts and Extra -> NP gain, Quick and Extra -> stars.
-  cardBuffSecondary: 0.5,
+  // Card buffs also raise that card's NP gain and star rate at full value, as in FGO.
   quickFirstStar: 20, starCap: 50, starBankCap: 99, // starCap: most stars a hand can use (10 per card = 100% crit); starBankCap: most a team can bank
-  classSR: { Shielder: 10, Saber: 10, Archer: 8, Lancer: 12, Rider: 20, Caster: 11, Assassin: 25, Berserker: 5 },
-  classSA: { Shielder: 100, Saber: 100, Archer: 150, Lancer: 90, Rider: 200, Caster: 50, Assassin: 98, Berserker: 10, Ruler: 100, Avenger: 30, 'Moon Cancer': 50, 'Alter Ego': 100, Foreigner: 150, Pretender: 50, 'Beast I': 100, 'Beast II': 100 },
+  starSpread: [50, 20, 20, 0, 0], // random star weight added to the five cards each turn
+  // Star weight by class, for forms without their own sa value
+  classSA: { Shielder: 100, Saber: 100, Archer: 150, Lancer: 90, Rider: 200, Caster: 50, Assassin: 98, Berserker: 10, Ruler: 100, Avenger: 30, 'Moon Cancer': 50, 'Alter Ego': 100, Foreigner: 150, Pretender: 100, 'Beast I': 147, 'Beast II': 147, Unbeast: 99 },
   priority: { Q: 0, A: 1, B: 2, EX: 2, NP: 3 },
   dmgRandom: [0.9, 1.1],
 };
@@ -39,8 +43,8 @@ const RAW_AFF = (() => {
   const KNIGHT = ['Saber', 'Archer', 'Lancer'], CAV = ['Rider', 'Caster', 'Assassin'], BASE = [...KNIGHT, ...CAV];
   // Knight and Cavalry triangles
   [['Saber', 'Lancer'], ['Lancer', 'Archer'], ['Archer', 'Saber'], ['Rider', 'Caster'], ['Caster', 'Assassin'], ['Assassin', 'Rider']].forEach(([a, d]) => { set(a, d, 2); set(d, a, 0.5); });
-  // Berserker: deals and takes double from everyone; Shielder is neutral to it on defense, Foreigners resist it
-  for (const c of CLASS_LIST) { if (c !== 'Berserker') set(c, 'Berserker', 2); if (c !== 'Shielder' && c !== 'Foreigner') set('Berserker', c, 2); }
+  // Berserker: deals 1.5x and takes 2x; neutral both ways with Shielder, and Foreigners resist it
+  for (const c of CLASS_LIST) { if (c !== 'Berserker' && c !== 'Shielder') set(c, 'Berserker', 2); if (c !== 'Shielder' && c !== 'Foreigner') set('Berserker', c, 1.5); }
   set('Berserker', 'Foreigner', 0.5);
   // Ruler / Avenger / Moon Cancer triangle; Rulers resist the six base classes
   [['Ruler', 'Moon Cancer'], ['Moon Cancer', 'Avenger'], ['Avenger', 'Ruler']].forEach(([a, d]) => { set(a, d, 2); set(d, a, 0.5); });
@@ -59,14 +63,14 @@ const RAW_AFF = (() => {
   for (const c of ['Ruler', 'Moon Cancer', 'Alter Ego', 'Foreigner', 'Pretender']) { set('Beast II', c, 1.5); set(c, 'Beast II', 0.5); }
   set('Avenger', 'Beast II', 2); set('Beast II', 'Avenger', 0.5);
   set('Beast II', 'Berserker', 1); set('Berserker', 'Beast II', 1);
-  // Unbeast (U-Olga Marie): beats Berserker, Moon Cancer and Foreigner; weak into Avenger and Beast I.
-  // Resists the six base classes and Moon Cancer; takes more from Avenger, Foreigner, Berserker and Beast I.
+  // Unbeast (U-Olga Marie): beats Berserker, Moon Cancer and Foreigner; weak into Avenger.
+  // Resists the six base classes and Moon Cancer; takes more from Avenger, Foreigner and Berserker.
   for (const c of CLASS_LIST) { if (c !== 'Unbeast') { set('Unbeast', c, 1); set(c, 'Unbeast', 1); } }
   for (const c of ['Berserker', 'Moon Cancer', 'Foreigner']) set('Unbeast', c, 2);
-  for (const c of ['Avenger', 'Beast I']) set('Unbeast', c, 0.5);
+  set('Unbeast', 'Avenger', 0.5);
   for (const c of [...BASE, 'Moon Cancer']) set(c, 'Unbeast', 0.5);
   for (const c of ['Avenger', 'Foreigner']) set(c, 'Unbeast', 2);
-  for (const c of ['Berserker', 'Beast I']) set(c, 'Unbeast', 1.5);
+  set('Berserker', 'Unbeast', 1.5);
   return T;
 })();
 function rawAffinity(a, d) { return (RAW_AFF[a] && RAW_AFF[a][d]) || 1; }
@@ -805,13 +809,13 @@ function applyEffectTargets(g, e, src, choice, ctx) {
       case 'death': {
         if (has(t, 'deathImmune')) { log(g, `${t.name} is immune to Death.`, 'miss'); fx(g, { t: 'eff', uid: t.uid, key: 'deathImmune', label: 'Death immune', miss: true }); break; }
         if (has(t, 'debuffImmune')) { consume(t, 'debuffImmune'); break; }
-        const chance = (e.p / 100) * CFG.deathMult * Math.max(0, 1 + (sumStat(src, 'deathSuccess') - sumStat(t, 'deathRes')) / 100);
+        const chance = (e.p / 100) * (t.d.dr ?? CFG.deathRate) * Math.max(0, 1 + (sumStat(src, 'deathSuccess') - sumStat(t, 'deathRes')) / 100);
         if (g.rng() < Math.max(0, chance)) {
           log(g, `Instant death lands on ${t.name}!`, 'dmg');
           fx(g, { t: 'eff', uid: t.uid, key: 'death', neg: true, label: 'Instant death!' });
           killOrGuts(g, t, src);
           if (e.onKill) applyEffects(g, e.onKill, src, null, { from: ctx.from });
-        } else { log(g, `Instant death on ${t.name} misses (${pct(chance * 100)}% chance).`, 'miss'); fx(g, { t: 'eff', uid: t.uid, key: 'death', label: 'Death missed', miss: true }); }
+        } else { log(g, `Instant death on ${t.name} misses (${Math.round(chance * 1e5) / 1e3}% chance).`, 'miss'); fx(g, { t: 'eff', uid: t.uid, key: 'death', label: 'Death missed', miss: true }); }
         break;
       }
       case 'guts': {
@@ -1425,11 +1429,14 @@ function distributeStars(g) {
     P.stars = 0;
     for (const c of P.hand) c.stars = 0;
     if (!stars) continue;
-    const weights = P.hand.map(c => { const u = U(g, c.uid); return (CFG.classSA[u.cls] * (1 + sumStat(u, 'starGather') / 100)) * (0.5 + g.rng()); });
+    const spread = CFG.starSpread.slice();
+    for (let i = spread.length - 1; i > 0; i--) { const j = Math.floor(g.rng() * (i + 1)); [spread[i], spread[j]] = [spread[j], spread[i]]; }
+    const weights = P.hand.map((c, i) => { const u = U(g, c.uid); return Math.max(0, (u.d.sa ?? CFG.classSA[u.cls] ?? 100) * (1 + sumStat(u, 'starGather') / 100)) + (spread[i] || 0); });
     while (stars > 0) {
       const open = P.hand.map((c, i) => c.stars < 10 ? i : -1).filter(i => i >= 0);
       if (!open.length) break;
       const tot = open.reduce((a, i) => a + weights[i], 0);
+      if (tot <= 0) break; // nobody on the field can gather stars
       let r = g.rng() * tot, pick = open[0];
       for (const i of open) { r -= weights[i]; if (r <= 0) { pick = i; break; } }
       P.hand[pick].stars += 1; stars -= 1;
@@ -1530,7 +1537,7 @@ function planChain(g, p) {
   const mighty = allActive && new Set(colors).size === 3;
   const brave = allActive && sel.every(c => c.uid === sel[0].uid);
   const bonus = { B: first === 'B' || mighty, A: first === 'A' || mighty, Q: first === 'Q' || mighty };
-  const artsFirstNp = (first === 'A' && sel[0].type !== 'NP') || mighty; // an Arts NP in front gives no first-card NP bonus
+  const artsFirstNp = bonus.A; // an NP in front gives its card type's bonus too
   return { p, cards: sel, colors, first, chain, mighty, brave, bonus, artsFirstNp };
 }
 function pickTarget(g, attacker, wanted) {
@@ -1615,13 +1622,13 @@ function attackCard(g, u, t, color, a, tag) {
   if (g.stats && !a.aoeRest) { if (blocked) g.stats[t.uid].evaded++; else g.stats[u.uid].attacks++; } else if (g.stats && blocked) g.stats[t.uid].evaded++;
   if (blocked) {
     // Every hit still plays out and charges NP for both sides as if it landed (a would-be crit counts double)
-    const stars0 = a.card.stars || 0, cc = (pl.chain === 'Q' || pl.mighty) ? CFG.quickChainCrit / 100 : 0;
+    const stars0 = a.card.stars || 0, cc = pl.bonus.Q ? CFG.quickFirstCrit / 100 : 0;
     const chance = (stars0 || cc) ? Math.min(1, Math.max(0, stars0 * 0.1 + cc + (stars0 ? sumStat(u, 'critRate', t) / 100 : 0) - sumStat(t, 'critRes') / 100)) : 0;
     const crit = color !== 'EX' && g.rng() < chance;
     const hits = (u.d.hits[color] || 1) * (color === 'EX' ? 1 : u.buffs.filter(b => b.s === 'multiHit').reduce((m, b) => m * b.v, 1));
     u.np = Math.min(npCap(u), u.np + npPerHit(u, t, color, color === 'EX' ? 0 : slot, pl.artsFirstNp, crit) * hits);
-    defenderNp(t, hits);
-    const made = starsFor(g, u, color, color === 'EX' ? 0 : slot, pl.bonus.Q, crit, hits);
+    defenderNp(t, hits, u);
+    const made = starsFor(g, u, t, color, color === 'EX' ? 0 : slot, pl.bonus.Q, crit, hits);
     g.players[u.side].stars = Math.min(CFG.starBankCap, g.players[u.side].stars + made);
     log(g, `${tag}: ${u.name}'s ${COLOR[color]}${crit ? ' CRIT' : ''} on ${t.name} is nullified by ${blocked}. NP ${Math.floor(u.np)}%, +${fmtStars(made)}★`, 'miss');
     creditBlock(g, u, false);
@@ -1630,23 +1637,22 @@ function attackCard(g, u, t, color, a, tag) {
     return;
   }
   if (!a.aoeRest) fireTriggers(g, u, 'cardBefore', { color, target: t });
-  let cardVal = color === 'EX' ? (pl.chain ? CFG.extraBrave : CFG.extraVal) : CFG.cardVal[color][slot];
-  if (pl.bonus.B) cardVal += CFG.busterFirst;
   const colorStat = { B: 'buster', A: 'arts', Q: 'quick', EX: 'extra' }[color];
   const resStat = { B: 'busterRes', A: 'artsRes', Q: 'quickRes', EX: null }[color];
   const cardUp = colorStat ? sumStat(u, colorStat) : 0;
   const cardRes = resStat ? sumStat(t, resStat) : 0;
   const atkUp = sumStat(u, 'atk');
   const def = defMod(u, t, has(u, 'ignoreDef'));
-  const special = sumStat(u, 'special', t) - sumStat(t, 'specialDef', u);
   const stars = a.card.stars || 0;
-  const chainCrit = (pl.chain === 'Q' || pl.mighty) ? CFG.quickChainCrit / 100 : 0;
+  const chainCrit = pl.bonus.Q ? CFG.quickFirstCrit / 100 : 0; // Quick first (or Mighty)
   const critChance = (stars || chainCrit) ? Math.min(1, Math.max(0, stars * 0.1 + chainCrit + (stars ? sumStat(u, 'critRate', t) / 100 : 0) - sumStat(t, 'critRes') / 100)) : 0;
   const crit = color !== 'EX' && g.rng() < critChance;
   const rnd = CFG.dmgRandom[0] + g.rng() * (CFG.dmgRandom[1] - CFG.dmgRandom[0]);
-  let dmg = u.d.atk * cardVal * classMult(u, t) * attrMult(u, t) * Math.max(0.1, 1 + (atkUp - def) / 100)
-    * Math.max(0.1, 1 + (cardUp - cardRes) / 100) * (crit ? 2 * Math.max(0.1, 1 + (sumStat(u, 'critDmg', t) + sumStat(t, 'critDmgTaken')) / 100) : 1)
-    * Math.max(0.1, 1 + special / 100) * rnd;
+  // The Buster-first bonus is added after card buffs; an Extra Attack multiplies the lot by 2 (3.5 with a colour chain).
+  const cardPart = (pl.bonus.B ? CFG.busterFirst : 0) + (color === 'EX' ? 1 : CFG.cardVal[color][slot]) * cardFactor(cardUp - cardRes);
+  const extraMult = color === 'EX' ? (pl.chain ? CFG.extraBrave : CFG.extraVal) : 1;
+  let dmg = u.d.atk * cardPart * extraMult * classAtk(u) * classMult(u, t) * attrMult(u, t) * atkFactor(atkUp, def)
+    * (crit ? 2 : 1) * powerFactor(u, t, crit ? sumStat(u, 'critDmg', t) + sumStat(t, 'critDmgTaken') : 0) * rnd;
   dmg += sumStat(u, 'dmgPlus') + sumStat(t, 'dmgTakenPlus');
   if (pl.chain === 'B' && color === 'B') dmg += u.d.atk * CFG.busterChainAtk;
   if (a.aoeHalf) dmg *= 0.5; // a card that hits every enemy deals half to each
@@ -1655,12 +1661,13 @@ function attackCard(g, u, t, color, a, tag) {
   dmg = territoryCap(g, t, Math.max(0, Math.round(dmg)));
   dmg = lethalGuard(g, t, dmg);
   const hits = (u.d.hits[color] || 1) * (color === 'EX' ? 1 : u.buffs.filter(b => b.s === 'multiHit').reduce((m, b) => m * b.v, 1));
-  dealDamage(g, u, t, dmg, hits);
+  const over = overkillHits(t.hp, dmg, hitSplit(u, color, hits), hits);
+  dealDamage(g, u, t, dmg, hits, over);
   // NP gain
-  const gain = npPerHit(u, t, color, color === 'EX' ? 0 : slot, pl.artsFirstNp, crit) * hits;
+  const gain = npOverHits(npPerHit(u, t, color, color === 'EX' ? 0 : slot, pl.artsFirstNp, crit), hits, over);
   u.np = Math.min(npCap(u), u.np + gain);
   // Stars
-  const made = starsFor(g, u, color, color === 'EX' ? 0 : slot, pl.bonus.Q, crit, hits);
+  const made = starsFor(g, u, t, color, color === 'EX' ? 0 : slot, pl.bonus.Q, crit, hits, over);
   g.players[u.side].stars = Math.min(CFG.starBankCap, g.players[u.side].stars + made);
   if (color === 'B' && has(u, 'busterAtkNp')) { const b = u.buffs.find(x => x.s === 'busterAtkNp'); u.np = Math.min(npCap(u), u.np + b.v); consume(u, 'busterAtkNp'); }
   if (colorStat) consumeCardUses(u, colorStat);
@@ -1683,23 +1690,36 @@ function lethalGuard(g, t, dmg) {
   return dmg;
 }
 const CARD_STAT = { B: 'buster', A: 'arts', Q: 'quick', EX: 'extra' };
-// Arts and Extra buffs add a little NP gain; Quick and Extra buffs add a little star generation.
+// ---- Pieces of FGO's damage formula, with its caps
+const classAtk = u => CFG.classAtk[u.cls] || 1;
+const cardFactor = mod => Math.max(0, 1 + Math.min(400, mod) / 100);
+const atkFactor = (up, def) => Math.max(0, 1 + (Math.min(400, up) - Math.min(100, def)) / 100);
+// Special ATK and the crit damage or NP damage buff add together; special defense is a separate multiplier.
+const powerFactor = (u, t, bonus) => Math.max(0.001, 1 + (Math.min(1000, sumStat(u, 'special', t)) + Math.min(500, bonus)) / 100) * Math.max(0, 1 - sumStat(t, 'specialDef', u) / 100);
+// Overkill: hits that take the target below 0 HP give 1.5x NP and +30% star rate.
+function overkillHits(hp, dmg, split, hits) {
+  const d = split.length === hits ? split : Array(hits).fill(1); const tot = d.reduce((a, x) => a + x, 0) || 1;
+  let sum = 0, n = 0;
+  for (const x of d) { sum += x; if (hp - Math.floor(dmg * sum / tot) < 0) n++; }
+  return n;
+}
+const floor2 = x => Math.floor(x * 100 + 1e-7) / 100; // hundredths of a percent, rounded down as in FGO
+const npOverHits = (per, hits, over) => per * (hits - over) + floor2(per * CFG.overkillNp) * over;
 function npPerHit(u, t, color, slot, artsFirst, crit) {
   const val = CFG.npCardVal[color][Math.max(0, Math.min(2, slot || 0))];
   const cardMod = sumStat(u, CARD_STAT[color]) / 100;
   const enemy = CFG.enemyNpMod[t && t.cls] || 1;
   const raw = u.d.na * ((artsFirst ? 1 : 0) + val * Math.max(1 + cardMod, 0)) * enemy * (1 + sumStat(u, 'npGain') / 100) * (crit ? 2 : 1);
-  return Math.floor(Math.floor(raw * 100)) / 100; // floors work on hundredths of a percent, as in FGO
+  return floor2(raw);
 }
-function cardNpMult(u, color) { return (color === 'A' || color === 'EX') ? Math.max(0, 1 + sumStat(u, CARD_STAT[color]) * CFG.cardBuffSecondary / 100) : 1; }
-function starRate(u, color, slot, quickFirst, crit) {
+function starRate(u, color, slot, quickFirst, crit, t, over) {
   const card = CFG.cardStarRate[color][Math.max(0, Math.min(2, slot || 0))];
-  const pct = (u.d.sr || 0) + card * (1 + sumStat(u, CARD_STAT[color]) / 100) + (quickFirst ? CFG.quickFirstStar : 0) + (crit ? CFG.critStarBonus : 0) + sumStat(u, 'starDrop');
+  const pct = (u.d.sr || 0) + card * Math.max(0, 1 + sumStat(u, CARD_STAT[color]) / 100) + (t && CFG.enemyStarMod[t.cls] || 0) + (over ? CFG.overkillStar : 0) + (quickFirst ? CFG.quickFirstStar : 0) + (crit ? CFG.critStarBonus : 0) + sumStat(u, 'starDrop');
   return Math.max(0, Math.min(CFG.starHitCap, pct)) / 100;
 }
-function starsFor(g, u, color, slot, quickFirst, crit, hits) {
-  const p = starRate(u, color, slot, quickFirst, crit); let n = 0; const per = [];
-  for (let h = 0; h < Math.max(1, hits); h++) { const k = Math.floor(p) + (g.rng() < p - Math.floor(p) ? 1 : 0); per.push(k); n += k; } // e.g. 2.51: 2 stars, 51% for a 3rd
+function starsFor(g, u, t, color, slot, quickFirst, crit, hits, over = 0) { // over: how many of the last hits are overkill
+  let n = 0; const per = [];
+  for (let h = 0; h < Math.max(1, hits); h++) { const p = starRate(u, color, slot, quickFirst, crit, t, h >= hits - over); const k = Math.floor(p) + (g.rng() < p - Math.floor(p) ? 1 : 0); per.push(k); n += k; } // e.g. 2.51: 2 stars, 51% for a 3rd
   g._starHits = per; // stars dropped by each hit, for the star-drop animation
   return n;
 }
@@ -1754,9 +1774,9 @@ function counterAttack(g, u, t) {
   log(g, `${u.name} counters with ${np.n}!`, 'np'); fx(g, { t: 'act', uid: u.uid, color: letter, np: true, label: np.n });
   const def = defMod(u, t, false);
   const rnd = CFG.dmgRandom[0] + g.rng() * (CFG.dmgRandom[1] - CFG.dmgRandom[0]);
-  let dmg = u.d.atk * (np.dmg / 100) * CFG.npBase[np.card] * classMult(u, t) * attrMult(u, t) * Math.max(0.1, 1 + (sumStat(u, 'atk') - def) / 100)
-    * Math.max(0.1, 1 + (sumStat(u, CARD_STAT[letter]) - sumStat(t, { B: 'busterRes', A: 'artsRes', Q: 'quickRes' }[letter])) / 100)
-    * Math.max(0.1, 1 + (sumStat(u, 'npDmg') + sumStat(u, 'special', t)) / 100) * Math.max(0.1, 1 - sumStat(t, 'npDmgRes') / 100) * rnd;
+  let dmg = u.d.atk * (np.dmg / 100) * CFG.npBase[np.card] * classAtk(u) * classMult(u, t) * attrMult(u, t) * atkFactor(sumStat(u, 'atk'), def)
+    * cardFactor(sumStat(u, CARD_STAT[letter]) - sumStat(t, { B: 'busterRes', A: 'artsRes', Q: 'quickRes' }[letter]))
+    * powerFactor(u, t, sumStat(u, 'npDmg')) * Math.max(0.1, 1 - sumStat(t, 'npDmgRes') / 100) * rnd;
   dmg += sumStat(u, 'dmgPlus') + sumStat(t, 'dmgTakenPlus');
   const cut = sumStat(t, 'dmgCut'); if (cut) { dmg -= cut; consumeAllUses(t, 'dmgCut'); }
   dmg = lethalGuard(g, t, territoryCap(g, t, Math.max(0, Math.round(dmg))));
@@ -1771,7 +1791,11 @@ function counterAttack(g, u, t) {
 // How a nullified hit looks: dodged (Evade), shrugged off in gold (Invincible) or silver (Anti-Enforcement DEF).
 function blockKind(label) { return label === 'Evade' ? 'evade' : /Anti-Enforcement/.test(label) ? 'solemn' : 'inv'; }
 // A nullified attack still charges NP on both sides exactly as if it had landed.
-function defenderNp(t, hits) { if (!t.dead) t.np = Math.min(npCap(t), t.np + t.d.nd * hits * (1 + (sumStat(t, 'npGain') + sumStat(t, 'ndGain')) / 100)); }
+function defenderNp(t, hits, u, over = 0) {
+  if (t.dead) return;
+  const per = floor2(t.d.nd * (CFG.enemyNpMod[u && u.cls] || 1) * Math.max(0, 1 + sumStat(t, 'npGain') / 100) * Math.max(0, 1 + sumStat(t, 'ndGain') / 100));
+  t.np = Math.min(npCap(t), t.np + npOverHits(per, hits, over));
+}
 // Paladin Mash's Territory Defense: a hit on one of her allies on the field is held to a fixed amount (limited uses).
 function territoryCap(g, t, dmg) {
   const guard = front(g, t.side).find(x => x !== t && !x.dead && t.side === x.side && x.buffs.some(b => b.s === 'territory' && (b.n == null || b.n > 0)));
@@ -1781,14 +1805,11 @@ function territoryCap(g, t, dmg) {
   b.n -= 1; log(g, `${guard.name}'s Territory Defense holds the hit on ${t.name} to ${b.v} (${b.n} left).`, 'buff');
   return b.v;
 }
-function dealDamage(g, u, t, dmg, hits) {
+function dealDamage(g, u, t, dmg, hits, over) {
   creditSupport(g, u, t, dmg);
   t.hp -= dmg;
   if (dmg > 0 && has(t, 'reflect')) { t._reflect = t._reflect || {}; t._reflect[u.uid] = (t._reflect[u.uid] || 0) + dmg; }
-  if (dmg > 0) {
-    const gain = t.d.nd * hits * (1 + (sumStat(t, 'npGain') + sumStat(t, 'ndGain')) / 100);
-    if (!t.dead) t.np = Math.min(npCap(t), t.np + gain);
-  }
+  defenderNp(t, hits, u, over);
 }
 
 function execNP(g, u, a, tag) {
@@ -1823,8 +1844,8 @@ function execNP(g, u, a, tag) {
       markCounter(g, t, u); // an NP aimed at her (or hitting her side) sets off her counter, blocked or not
       const blocked = hitBlocked(g, u, t); const pierced = g._pierced && g._pierced.length ? g._pierced.slice() : null;
       if (blocked) {
-        u.np = Math.min(npCap(u), u.np + npPerHit(u, t, letter, 0, false, false) * hits); defenderNp(t, hits);
-        const npStars = starsFor(g, u, letter, 0, a.plan && a.plan.bonus && a.plan.bonus.Q, false, hits);
+        u.np = Math.min(npCap(u), u.np + npPerHit(u, t, letter, 0, false, false) * hits); defenderNp(t, hits, u);
+        const npStars = starsFor(g, u, t, letter, 0, false, false, hits);
         g.players[u.side].stars = Math.min(CFG.starBankCap, g.players[u.side].stars + npStars);
         log(g, `${np.n} on ${t.name} is nullified by ${blocked}. +${fmtStars(npStars)}★`, 'miss');
         creditBlock(g, u, true);
@@ -1834,7 +1855,6 @@ function execNP(g, u, a, tag) {
       const cardUp = sumStat(u, { B: 'buster', A: 'arts', Q: 'quick' }[letter]);
       const cardRes = sumStat(t, { B: 'busterRes', A: 'artsRes', Q: 'quickRes' }[letter]);
       const def = defMod(u, t, np.ignoreDefUp || np.ignoreDef || has(u, 'ignoreDef'));
-      const special = sumStat(u, 'special', t) - sumStat(t, 'specialDef', u);
       let npSpecial = 1;
       if (np.special) {
         const sp = np.special;
@@ -1847,18 +1867,19 @@ function execNP(g, u, a, tag) {
       if (np.selfStack) npSpecial *= 1 + np.selfStack.per * Math.min(np.selfStack.max, markCount(u, np.selfStack.mark)) / 100; // e.g. Chloe: +10% per Manuscript Complete, up to 10
       const rnd = CFG.dmgRandom[0] + g.rng() * (CFG.dmgRandom[1] - CFG.dmgRandom[0]);
  const npPct = (aoe && aoe.dmg ? aoe.dmg : single && single.dmg ? single.dmg : np.dmg) + (np.affectionDmg ? np.affectionDmg * Math.max(0, affLevel(u) - 1) : 0) + (np.ocDmg ? np.ocDmg.v + (np.ocDmg.v5 - np.ocDmg.v) * (oc - 1) / 4 : 0) + (np.lowHp ? np.lowHp * (1 - u.hp / maxHp(u)) : 0);
-      let dmg = u.d.atk * (npPct / 100) * CFG.npBase[color] * classMult(u, t) * attrMult(u, t)
-        * Math.max(0.1, 1 + (sumStat(u, 'atk') - def) / 100) * Math.max(0.1, 1 + (cardUp - cardRes) / 100)
-        * Math.max(0.1, 1 + (sumStat(u, 'npDmg') + special) / 100) * npSpecial * Math.max(0.1, 1 - sumStat(t, 'npDmgRes') / 100) * rnd;
+      let dmg = u.d.atk * (npPct / 100) * CFG.npBase[color] * classAtk(u) * classMult(u, t) * attrMult(u, t)
+        * atkFactor(sumStat(u, 'atk'), def) * cardFactor(cardUp - cardRes)
+        * powerFactor(u, t, sumStat(u, 'npDmg')) * npSpecial * Math.max(0.1, 1 - sumStat(t, 'npDmgRes') / 100) * rnd;
       dmg += sumStat(u, 'dmgPlus') + sumStat(t, 'dmgTakenPlus');
       const cut = has(u, 'ignoreDmgCut') ? 0 : sumStat(t, 'dmgCut');
       if (cut) { dmg -= cut; consumeAllUses(t, 'dmgCut'); }
       dmg = Math.max(0, Math.round(dmg));
       dmg = lethalGuard(g, t, dmg);
-      dealDamage(g, u, t, dmg, hits);
-      const gain = npPerHit(u, t, letter, 0, false, false) * hits;
+      const over = overkillHits(t.hp, dmg, hitSplit(u, 'NP', hits), hits);
+      dealDamage(g, u, t, dmg, hits, over);
+      const gain = npOverHits(npPerHit(u, t, letter, 0, false, false), hits, over);
       u.np = Math.min(npCap(u), u.np + gain);
-      const npStars = starsFor(g, u, letter, 0, a.plan && a.plan.bonus && a.plan.bonus.Q, false, hits);
+      const npStars = starsFor(g, u, t, letter, 0, false, false, hits, over);
       g.players[u.side].stars = Math.min(CFG.starBankCap, g.players[u.side].stars + npStars);
       log(g, `${np.n} hits ${t.name} for ${dmg}. +${fmtStars(npStars)}★`, 'dmg', { dmgNum: dmg, aff: affOf(u, t) });
       fx(g, { t: 'hit', uid: t.uid, src: u.uid, dmg, aff: affOf(u, t), np: true, aoe: np.tgt === 'all' && !single, color: letter, dist: hitSplit(u, 'NP', hits), pierced, stars: g._starHits });
@@ -1997,7 +2018,7 @@ function decideByLimit(g) {
 }
 
 const API = {
-  pron, CFG, MYSTIC, plannedStars, realStarsLeft, skillStarGain, skillStarCost, masterSkills, isSwap, STAT_LABEL, cardWillChange, fullCap, cardSealed, fieldActive, effCls, affLevel, AFF_NAME, CLASS_LIST, FIELDS, fieldName, currentField, fieldTurnsLeft, actBlocker, rawAffinity, snap, sealUsable, sealTargetOk, queueSeal, unqueueSeal, MASTER, masterUsable, queueMaster, unqueueMaster, swappingOut, npCap, npLevel, hasNoNP, allyTargetOk, COLOR, costOf, teamCost, snakeOrder, canPick, EXCLUSIVE, META, starRate, npPerHit, skillRank, skillOption, newBattle, front, maxHp, has, sumStat,
+  pron, CFG, overkillHits, classAtk, _defenderNp: defenderNp, MYSTIC, plannedStars, realStarsLeft, skillStarGain, skillStarCost, masterSkills, isSwap, STAT_LABEL, cardWillChange, fullCap, cardSealed, fieldActive, effCls, affLevel, AFF_NAME, CLASS_LIST, FIELDS, fieldName, currentField, fieldTurnsLeft, actBlocker, rawAffinity, snap, sealUsable, sealTargetOk, queueSeal, unqueueSeal, MASTER, masterUsable, queueMaster, unqueueMaster, swappingOut, npCap, npLevel, hasNoNP, allyTargetOk, COLOR, costOf, teamCost, snakeOrder, canPick, EXCLUSIVE, META, starRate, npPerHit, skillRank, skillOption, newBattle, front, maxHp, has, sumStat,
   skillUsable, skillTargetKind, queueSkill, unqueueSkill, activateOrderChange, resolveSkills, availableNPs, cardColor, npColor, canAct,
   setCards, resolveCards, describeBuff, cloneGame, _applyEffect: (...a) => applyEffect(...a), classMult, attrMult, aliveCount, hpPct, mkRng,
 };
