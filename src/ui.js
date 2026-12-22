@@ -333,11 +333,11 @@ function formSwitch(d) {
   return `<div class="formswitch" role="group" aria-label="Form">${[base, alt].map(id => `<button class="chip${id === d.id ? ' on' : ''}" data-act="form-switch" data-id="${id}" aria-pressed="${id === d.id}">${'★'.repeat(R[id].rar)} ${esc(R[id].name)} <small>cost ${E.costOf(R[id])}</small></button>`).join('')}</div>`;
 }
 function servantDetail(d) {
-  return `${formSwitch(d)}<div class="sdetail">${fullArt(d, 'sart')}<p class="eyebrow">${d.cls} · ${'★'.repeat(d.rar)} · cost ${E.costOf(d)}</p><h3>${esc(d.name)}${d.traits.includes('Super Giant') ? ' <span class="sgtag" data-tip="Super Giant: some effects check for this (Kingprotea, Habetrot, Barghest and others).">Super Giant</span>' : ''}</h3>
+  return `${formSwitch(d)}<div class="sdetail"><div class="shead">${fullArt(d, 'sart')}<div class="sinfo"><p class="eyebrow">${d.cls} · ${'★'.repeat(d.rar)} · cost ${E.costOf(d)}</p><h3>${esc(d.name)}${d.traits.includes('Super Giant') ? ' <span class="sgtag" data-tip="Super Giant: some effects check for this (Kingprotea, Habetrot, Barghest and others).">Super Giant</span>' : ''}</h3>
     <dl class="stats"><div><dt>ATK</dt><dd>${d.atk}</dd></div><div><dt>HP</dt><dd>${d.hp}</dd></div><div><dt>Deck</dt><dd>${deckChips(d.deck)}</dd></div><div><dt>NP gain</dt><dd>${d.na}%/hit</dd></div><div><dt>NP when hit</dt><dd>${d.nd}%/hit</dd></div><div><dt>Star gen</dt><dd>${d.sr ?? '–'}%</dd></div><div><dt>Star weight</dt><dd>${d.sa ?? '–'}</dd></div><div><dt>Death rate</dt><dd>${+((d.dr ?? E.CFG.deathRate) * 100).toFixed(2)}%</dd></div></dl>
     <div class="hitrow"><span class="hitlbl">Hits per card</span>${hitChips(d)}</div>
     <p class="roles">${roleTags(d)}</p>
-    <p class="traits">${esc(d.gender)} · ${esc(d.attr)} · ${esc(d.align)}<br>${d.traits.map(esc).join(', ')}</p>
+    </div></div><p class="traits">${esc(d.gender)} · ${esc(d.attr)} · ${esc(d.align)}<br>${d.traits.map(esc).join(', ')}</p>
     ${kitHtml(d)}</div>`;
 }
 
@@ -599,7 +599,7 @@ function renderField() {
     const token = ini === p ? `<span class="token" tabindex="0" data-tip="Tie-breaker token: when both players' cards in a slot have the same priority, ${PN(p)}'s card resolves first this turn. It also decides who activates the first skill each turn. The token passes to the other player after all attacks resolve.">${I.svg('star')}<span>Tie-breaker</span></span>` : '';
     return `<div class="siderow p${p}"><div class="sidelabel"><b>${esc(PN(p))}${mcBadge(g.players[p].mc)}${NET() && SEAT() === p ? ' <small class="you">You</small>' : ''}</b>${token}${g.seals ? `<span class="sealmark${sealUsed ? ' used' : ''}" tabindex="0" data-tip="${sealUsed ? `${PN(p)} has used their Command Seal.` : `${PN(p)}'s Command Seal is ready: once per game, fully heal a servant or give one +100% NP.`}">${I.svg('seal')}<span>${sealUsed ? 'Seal used' : 'Seal'}</span></span>` : ''}<span class="sidemeta">${sideMeta(p)}</span></div><div class="units">${tiles}</div>${reserveStrip(p)}</div>`;
   };
-  return { left: row(0), right: row(1), mid: `<div class="midline"><span>Turn ${g.turn}/${E.CFG.turnLimit}</span><button class="chartbtn" data-act="aff-chart">Class chart</button><button class="chartbtn" data-act="open-stats" ${app.play ? 'disabled' : ''}>Stats</button>${fieldNow()}</div>` };
+  return { left: row(0), right: row(1), mid: `<div class="midline"><span>Turn ${g.turn}/${E.CFG.turnLimit}</span><button class="chartbtn leavebtn" data-act="leave-ask">Leave</button><button class="chartbtn" data-act="aff-chart">Class chart</button><button class="chartbtn" data-act="open-stats" ${app.play ? 'disabled' : ''}>Stats</button>${fieldNow()}</div>` };
 }
 // Reserves: your own (and everyone's, for spectators) are listed under the team; an opponent's stay hidden.
 function canSeeReserves(p) { return NET() ? (SEAT() == null || SEAT() === p) : false; }
@@ -1419,6 +1419,7 @@ function render() {
   else if (app.screen === 'lineup') html = netBar() + renderLineup();
   else if (app.screen === 'fields') html = netBar() + renderFields();
   else if (app.screen === 'battle') html = renderBattle();
+  if (app.leaveAsk && app.screen === 'battle') html += modal(`<h3>Leave this battle?</h3><p>${NET() ? 'The battle ends for both players and you leave the room.' : 'The battle ends and you go back to the menu.'}</p>`, '<button data-act="leave-no">Keep playing</button><button class="primary" data-act="leave-yes">Leave</button>', 'leave-no', 'Leave battle');
   root.innerHTML = html + netToast();
   markTruncated(root);
   fitCards(root);
@@ -1922,6 +1923,13 @@ document.addEventListener('click', ev => {
     case 'lock-cards': return lockCards();
     case 'next-turn': return startTurnUI();
     case 'close-focus': u.focus = null; return render();
+    case 'leave-ask': app.leaveAsk = true; return render();
+    case 'leave-no': app.leaveAsk = false; return render();
+    case 'leave-yes': {
+      app.leaveAsk = false;
+      if (NET()) { const n = app.net; netSend('leave', {}).then(() => { n.room = null; n.match = null; resetBattleView(); app.screen = 'landing'; history.replaceState(null, '', '/'); render(); }); return; }
+      resetBattleView(); app.cpu = null; app.screen = 'setup'; return render();
+    }
     case 'aff-chart': app.affChart = true; return render();
     case 'close-aff-chart': app.affChart = false; return render();
     case 'open-stats': app.statsOpen = true; return render();

@@ -1101,6 +1101,36 @@ h1, h2 { letter-spacing: .01em; }
 .picks .sico { height: 28px; } .rchip .sico { height: 26px; } .resbtn .sico { height: 30px; } .sname .sico { height: 26px; margin-right: 6px; }
 @media (max-width: 720px) { .tiles { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); } .ccard .cface { height: 24px; } .ccard .cname { padding-right: 20px; } .sart { width: 40%; } }
 .cpurow { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 6px; max-width: 560px; } .cpurow button { flex: 1 1 200px; }
+
+/* ---- Layout pass: fixed-size servant faces, roomy effect rows, tidy info card ---- */
+.leavebtn { border-color: color-mix(in srgb, var(--neg, #e5484d) 55%, var(--line)); }
+.unit.ucard { aspect-ratio: auto; grid-template-rows: auto auto auto auto; gap: 4px; }
+.uc-mid { display: grid; grid-template-rows: auto auto auto; gap: 3px; }
+.uc-face { height: 104px; } .uc-face .sico { height: 104px; width: auto; max-height: none; max-width: 100%; } .uc-face .clsico { width: 64px; height: 64px; }
+.uc-mid .uc-buffs, .uc-mid .uc-debuffs { gap: 4px 3px; padding: 3px 2px 6px; align-content: flex-start; overflow: hidden; }
+.uc-mid .uc-buffs { height: 54px; max-height: none; } .uc-mid .uc-debuffs { height: 30px; max-height: none; }
+.uc-mid .uc-buffs:empty, .uc-mid .uc-debuffs:empty { padding: 3px 2px 6px; }
+.uc-mid .badge { width: 22px; height: 22px; }
+.ucard .uc-sub { flex-wrap: wrap; row-gap: 0; white-space: normal; }
+.ucard .nums { flex-wrap: wrap; column-gap: 6px; } .ucard .nums > span { white-space: nowrap; }
+.shead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 18px; align-items: start; margin-bottom: 8px; }
+.shead .sart { float: none; width: 100%; margin: 0; }
+.shead .sinfo .stats { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px 12px; }
+.shead .sinfo .stats dt { white-space: nowrap; }
+@media (max-width: 720px) {
+  .uc-face { height: 64px; } .uc-face .sico { height: 64px; }
+  .uc-mid .badge { width: 17px; height: 17px; } .uc-mid .uc-buffs { height: 44px; } .uc-mid .uc-debuffs { height: 24px; }
+  .uc-name { font-size: .74rem; } .ucard .uc-sub { font-size: .56rem; } .ucard .nums { font-size: .55rem; }
+  .shead { grid-template-columns: 120px minmax(0, 1fr); gap: 12px; }
+  .shead .sinfo .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .skrow { grid-template-columns: 40px minmax(0, 1fr); }
+  .skrow .skname.pic .sico { height: 36px; }
+  .skbtns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .skill { flex-direction: column; align-items: center; text-align: center; gap: 3px; padding: 6px 4px; }
+  .skill .badge { width: 28px; height: 28px; } .skill b { font-size: .64rem; -webkit-line-clamp: 3; } .skill small { font-size: .58rem; }
+  .ccard .cname { display: none; } .ccard { min-height: 70px; } .ccard .cface { height: 44px; right: 50%; translate: 50% 0; bottom: 5px; } .ccard.npcard .cface { top: auto; bottom: 5px; }
+  .slot .cname { font-size: .66rem; }
+}
 </style>
 <script>__ICONS__</script>
 <script>__SCENES__</script>
