@@ -8,7 +8,13 @@ const kits = src('kits.js').replace("if (typeof module !== 'undefined') module.e
 // Images found in public/images, listed by name so new uploads show up without code changes. Names ignore case, spaces and punctuation.
 const norm = x => x.toLowerCase().replace(/[^a-z0-9]/g, '');
 // Other names an uploaded file may have (the names used in the Fate/Duel repo work as they are)
-const ALIAS = { skillIcons: { npcharge: 'startnp', npdamageup: 'npdmg', defensedown: 'defdown', critdamageup: 'critdmg', npperturn: 'npturn', critup: 'critdmg', critabsorb: 'starabsorb' }, skillEffects: { criticalchanceperturn: 'starsperturn', npdamageup: 'npstrengthup' } };
+const ALIAS = { skillIcons: { npcharge: 'startnp', npdamageup: 'npdmg', defensedown: 'defdown', critdamageup: 'critdmg', npperturn: 'npturn', critup: 'critdmg', critabsorb: 'starabsorb' }, skillEffects: { criticalchanceperturn: 'starsperturn', npdamageup: 'npstrengthup',
+  // the names used in this repo's uploads
+  critdmgup: 'criticaldamageup', critabsup: 'criticalgatherup', critgainup: 'criticalgainup', stargainup: 'criticalgainup', stargaindown: 'criticalgaindown', critchancedown: 'criticalchancedown',
+  debuffresup: 'debuffresistup', debuffresdown: 'debuffresistdown', debuffsucup: 'debuffsuccessup', debuffimmune: 'debuffimmunity', debuffatk: 'debuffonattack', removedebuff: 'debuffcleanse',
+  dmgplus: 'damageplus', dmgcut: 'damagecut', nppowerup: 'npstrengthup', npovercharge: 'overchargeup', invinciblepierce: 'pierceinvincible', ignoredef: 'ignoredefense',
+  starperturn: 'starsperturn', hpregen: 'regen', instadeath: 'instantdeath', instakillimmunity: 'deathimmunity', quickcritdmgup: 'quickcriticaldamageup', quickresdown: 'quickcardresistdown',
+  defdown: 'defensedown', buffregen: 'evadeperturn' } };
 function images(dir, suffix = '') {
   const at = path.join(__dirname, 'public', 'images', dir), out = {};
   if (!fs.existsSync(at)) return out;
