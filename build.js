@@ -24,7 +24,7 @@ const ART = { skills: images('skillIcons', 'icon'), effects: images('skillEffect
 for (const d of JSON.parse(src('roster.json'))) for (const [k, n] of [['fa', 'full art'], ['icons', 'icon']]) if (!ART[k][norm(d.art || '')]) console.warn(`${d.name}: no ${n} found`);
 const parts = {
   __ROSTER__: src('roster.json'), __KITS__: kits, __ENGINE__: src('engine.js'), __ICONS__: `window.ART = ${JSON.stringify(ART)};\n` + src('icons.js'), __DESCRIBE__: src('describe.js'),
-  __SCENES__: src('scenes.js'), __ROLES__: src('roles.js'), __UI__: src('ui.js'),
+  __SCENES__: src('scenes.js'), __ROLES__: src('roles.js'), __AI__: src('ai.js'), __UI__: src('ui.js'),
 };
 // socket.io's client is served by the server itself
 t = t.replace('<script>__UI__</script>', '<script src="/socket.io/socket.io.js"></script>\n<script>__UI__</script>');

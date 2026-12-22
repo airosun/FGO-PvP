@@ -1119,6 +1119,7 @@ h1, h2 { letter-spacing: .01em; }
 .skname.pic { display: grid; place-items: center; } .skname .sico { height: 40px; }
 .picks .sico { height: 28px; } .rchip .sico { height: 26px; } .resbtn .sico { height: 30px; } .sname .sico { height: 26px; margin-right: 6px; }
 @media (max-width: 720px) { .tiles { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); } .ccard .cface { height: 24px; } .ccard .cname { padding-right: 20px; } .sart { width: 40%; } }
+.cpurow { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 6px; max-width: 560px; } .cpurow button { flex: 1 1 200px; }
 </style>
 <script>window.ART = {"skills":{},"effects":{},"classIcons":{"alterego":"/images/classIcons/alter%20ego.webp","archer":"/images/classIcons/archer.webp","assassin":"/images/classIcons/assassin.webp","avenger":"/images/classIcons/avenger.webp","beast":"/images/classIcons/beast.webp","berserker":"/images/classIcons/berserker.webp","caster":"/images/classIcons/caster.webp","foreigner":"/images/classIcons/foreigner.webp","lancer":"/images/classIcons/lancer.webp","mooncancer":"/images/classIcons/moon%20cancer.webp","pretender":"/images/classIcons/pretender.webp","rider":"/images/classIcons/rider.webp","ruler":"/images/classIcons/ruler.webp","saber":"/images/classIcons/saber.webp","shielder":"/images/classIcons/shielder.webp"},"classCards":{"blackavenger":"/images/classCards/black%20avenger.webp","bronzealterego":"/images/classCards/bronze%20alter%20ego.webp","bronzearcher":"/images/classCards/bronze%20archer.webp","bronzeassassin":"/images/classCards/bronze%20assassin.webp","bronzeavenger":"/images/classCards/bronze%20avenger.webp","bronzebeastdraco":"/images/classCards/bronze%20beast%20draco.webp","bronzebeasteresh":"/images/classCards/bronze%20beast%20eresh.webp","bronzebeastolga":"/images/classCards/bronze%20beast%20olga.webp","bronzeberserker":"/images/classCards/bronze%20berserker.webp","bronzecaster":"/images/classCards/bronze%20caster.webp","bronzeforeigner":"/images/classCards/bronze%20foreigner.webp","bronzelancer":"/images/classCards/bronze%20lancer.webp","bronzemooncancer":"/images/classCards/bronze%20moon%20cancer.webp","bronzepretender":"/images/classCards/bronze%20pretender.webp","bronzerider":"/images/classCards/bronze%20rider.webp","bronzeruler":"/images/classCards/bronze%20ruler.webp","bronzesaber":"/images/classCards/bronze%20saber.webp","bronzeshielder":"/images/classCards/bronze%20shielder.webp","goldalterego":"/images/classCards/gold%20alter%20ego.webp","goldarcher":"/images/classCards/gold%20archer.webp","goldassassin":"/images/classCards/gold%20assassin.webp","goldavenger":"/images/classCards/gold%20avenger.webp","goldbeastdraco":"/images/classCards/gold%20beast%20draco.webp","goldbeasteresh":"/images/classCards/gold%20beast%20eresh.webp","goldbeastolga":"/images/classCards/gold%20beast%20olga.webp","goldberserker":"/images/classCards/gold%20berserker.webp","goldcaster":"/images/classCards/gold%20caster.webp","goldforeigner":"/images/classCards/gold%20foreigner.webp","goldlancer":"/images/classCards/gold%20lancer.webp","goldmooncancer":"/images/classCards/gold%20moon%20cancer.webp","goldpretender":"/images/classCards/gold%20pretender.webp","goldrider":"/images/classCards/gold%20rider.webp","goldruler":"/images/classCards/gold%20ruler.webp","goldsaber":"/images/classCards/gold%20saber.webp","goldshielder":"/images/classCards/gold%20shielder.webp","silveralterego":"/images/classCards/silver%20alter%20ego.webp","silverarcher":"/images/classCards/silver%20archer.webp","silverassassin":"/images/classCards/silver%20assassin.webp","silveravenger":"/images/classCards/silver%20avenger.webp","silverbeastdraco":"/images/classCards/silver%20beast%20draco.webp","silverbeasteresh":"/images/classCards/silver%20beast%20eresh.webp","silverbeastolga":"/images/classCards/silver%20beast%20olga.webp","silverberserker":"/images/classCards/silver%20berserker.webp","silvercaster":"/images/classCards/silver%20caster.webp","silverforeigner":"/images/classCards/silver%20foreigner.webp","silverlancer":"/images/classCards/silver%20lancer.webp","silvermooncancer":"/images/classCards/silver%20moon%20cancer.webp","silverpretender":"/images/classCards/silver%20pretender.webp","silverrider":"/images/classCards/silver%20rider.webp","silverruler":"/images/classCards/silver%20ruler.webp","silversaber":"/images/classCards/silver%20saber.webp","silvershielder":"/images/classCards/silver%20shielder.webp"},"fa":{"ibarakidojisummer":"/images/servantArt/ibaraki%20doji%20summer%20FA.webp","jaltersummer":"/images/servantArt/jalter%20summer%20FA.webp","jeannedarcsummer":"/images/servantArt/jeanne%20darc%20summer%20FA.webp","napoleon":"/images/servantArt/napoleon%20FA.webp","okadaizo":"/images/servantArt/okada%20izo%20FA.webp","sakamotoryoma":"/images/servantArt/sakamoto%20ryoma%20FA.webp","scathachskadi":"/images/servantArt/scathach-skadi%20FA.webp","sigurd":"/images/servantArt/sigurd%20FA.webp","ushiwakamarusummer":"/images/servantArt/ushiwakamaru%20summer%20FA.webp","valkyrie":"/images/servantArt/valkyrie%20FA.webp"},"icons":{"ibarakidojisummer":"/images/icons/ibaraki%20doji%20summer%20ICON.webp","jaltersummer":"/images/icons/jalter%20summer%20ICON.webp","jeannedarcsummer":"/images/icons/jeanne%20darc%20summer%20ICON.webp","napoleon":"/images/icons/napoleon%20ICON.webp","okadaizo":"/images/icons/okada%20izo%20ICON.webp","sakamotoryoma":"/images/icons/sakamoto%20ryoma%20ICON.webp","scathachskadi":"/images/icons/scathach-skadi%20ICON.webp","sigurd":"/images/icons/sigurd%20ICON.webp","ushiwakamarusummer":"/images/icons/ushiwakamaru%20summer%20ICON.webp","valkyrie":"/images/icons/valkyrie%20ICON.webp"}};
 // Original inline-SVG icon set: class icons and effect icons. Drawn for this prototype, not taken from the game.
@@ -4452,6 +4453,334 @@ const API = { ROLES, OVERRIDE, score, classify };
 if (typeof module !== 'undefined') module.exports = API; root.Roles = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
+<script>// CPU opponent: drafts, picks battlefields and a lineup, then plays each turn.
+// Skills follow simple rules (buff the attacker, charge whoever is closest to their NP, save defensive skills for danger).
+// Cards are chosen by look-ahead: every hand of 3 (and every focus target) is played out on a private copy of the
+// battle, and the CPU keeps the one that does the most damage, takes the most kills and builds the most NP.
+(function (root) {
+'use strict';
+const isNode = typeof module !== 'undefined' && module.exports;
+const E = isNode ? require('./engine.js') : root.Engine;
+const Roles = isNode ? require('./roles.js') : root.Roles;
+// Each servant's strength, estimated from thousands of bot games (tools/power.js); 0 is average.
+let POWER = {}; try { POWER = isNode ? require('./cpu_power.json') : (root.CPU_POWER || {}); } catch (e) { POWER = {}; }
+
+const rnd = (rng, n) => Math.floor((rng || Math.random)() * n);
+const RAR_BASE = { 5: 14, 4: 10, 3: 7, 2: 5, 1: 4, 0: 3 };
+
+// ---------------------------------------------------------------- Draft
+const valueCache = new Map();
+function servantValue(d, KITS) {
+  if (valueCache.has(d.id)) return valueCache.get(d.id);
+  const k = KITS[d.id]; if (!k) return 0;
+  let v;
+  if (POWER[d.id] != null) v = POWER[d.id] * 100;
+  else { const s = Roles.score(k); v = RAR_BASE[d.rar] + s.self * 0.06 + s.team * 0.07 + s.guard * 0.12 + s.debuff * 0.04 + (s.aoe ? 2 : 0) - 25; }
+  if (E.META.includes(d.id)) v += 4;
+  valueCache.set(d.id, v); return v;
+}
+const CARD_STAT = { B: 'buster', A: 'arts', Q: 'quick' };
+const cardWeightCache = new Map();
+const supportBuffCache = new WeakMap();
+function cardWeights(d) {
+  if (d.id != null && cardWeightCache.has(d.id)) return cardWeightCache.get(d.id);
+  const weights = { B: 0, A: 0, Q: 0 };
+  for (const color of d.deck || '') if (weights[color] != null) weights[color]++;
+  const np = { Buster: 'B', Arts: 'A', Quick: 'Q' }[d.np];
+  if (np) weights[np] += 2;
+  if (d.id != null) cardWeightCache.set(d.id, weights);
+  return weights;
+}
+function supportCardBuffs(kit) {
+  if (supportBuffCache.has(kit)) return supportBuffCache.get(kit);
+  const buffs = { B: 0, A: 0, Q: 0 };
+  const visit = effects => { for (const e of effects || []) {
+    if (!e) continue;
+    const color = Object.keys(CARD_STAT).find(c => CARD_STAT[c] === e.s);
+    if (e.k === 'buff' && color && ['ally', 'allies', 'others'].includes(e.to)) {
+      buffs[color] += Math.max(0, e.v || 0) * (e.p == null ? 1 : e.p / 100) * Math.min(e.t || 1, 3) / 3;
+    }
+    visit(e.e);
+  } };
+  for (const sk of kit.sk || []) visit(sk.e);
+  supportBuffCache.set(kit, buffs);
+  return buffs;
+}
+function cardSynergy(supportId, dpsId, R, KITS) {
+  const buffs = supportCardBuffs(KITS[supportId]);
+  const weights = cardWeights(R[dpsId]);
+  const total = weights.B + weights.A + weights.Q || 1;
+  return (buffs.B * weights.B + buffs.A * weights.A + buffs.Q * weights.Q) / total * 0.42;
+}
+// Picks that keep the team able to finish legally: two 5★ in the end and under the cost cap.
+// (The cheapest way to fill the remaining slots is read off one cost-sorted list, so this stays fast.)
+const SORTED = new WeakMap();
+function byCost(pool) { let s = SORTED.get(pool); if (!s) { s = pool.slice().sort((a, b) => E.costOf(a) - E.costOf(b)); SORTED.set(pool, s); } return s; }
+function fits(team, taken, d, R, pool) {
+  const need = Math.max(0, E.CFG.max5 - team.filter(id => R[id].rar === 5).length - (d.rar === 5 ? 1 : 0));
+  const left = E.CFG.picks - team.length - 1;
+  if (need > left) return false;
+  let cost = E.teamCost(team, R) + E.costOf(d), five = 0, rest = 0;
+  for (const x of byCost(pool)) {
+    if (five >= need && rest >= left - need) break;
+    if (taken.has(x.id) || x.id === d.id) continue;
+    if (x.rar === 5 && five < need) { cost += E.costOf(x); five++; } else if (x.rar !== 5 && rest < left - need) { cost += E.costOf(x); rest++; }
+  }
+  return five >= need && cost <= E.CFG.costCap;
+}
+const POOLS = new WeakMap();
+const isDpsRole = r => r === 'Main DPS' || r === 'Sub DPS';
+const isSupRole = r => r === 'Utility Support' || r === 'Healer';
+// Weighted random choice; weights need not sum to 1.
+function pickWeighted(list, w, rng) {
+  const ws = list.map(w); let roll = (rng || Math.random)() * ws.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < list.length; i++) { roll -= ws[i]; if (roll <= 0) return list[i]; }
+  return list[list.length - 1];
+}
+// Draft: mostly random, so CPU teams vary game to game, with a light plan: one main attacker, a support whose
+// skills buff that attacker's main card type, a second damage dealer, and the rest from whatever is left.
+// Servant strength only nudges the odds (and the weakest picks are skipped).
+function draftPick(team, taken, R, KITS, rng) {
+  let pool = POOLS.get(R); if (!pool) { pool = Object.values(R).filter(d => !d.hidden && KITS[d.id]); POOLS.set(R, pool); }
+  let opts = pool.filter(d => !taken.has(d.id) && E.canPick(team, d.id, taken, R).ok && fits(team, taken, d, R, pool));
+  if (!opts.length) opts = pool.filter(d => !taken.has(d.id) && E.canPick(team, d.id, taken, R).ok);
+  if (!opts.length) return null;
+  const role = id => Roles.classify(KITS[id], id);
+  const power = d => (POWER[d.id] != null ? POWER[d.id] : 0);
+  const good = opts.filter(d => power(d) > -0.12); if (good.length >= 8) opts = good; // skip the weakest
+  const roles = team.map(role);
+  const mainDps = team.filter(id => role(id) === 'Main DPS').sort((a, b) => power(R[b]) - power(R[a]))[0] ?? team.find(id => isDpsRole(role(id)));
+  const nDps = roles.filter(isDpsRole).length, nSup = roles.filter(isSupRole).length, left = E.CFG.picks - team.length;
+  // what this pick should be
+  let want = null;
+  if (mainDps == null) want = 'main';
+  else if (!nSup) want = 'support';
+  else if (nDps < 2) want = 'dps';
+  else if (left > 1 && (rng || Math.random)() < 0.35) want = (rng || Math.random)() < 0.5 ? 'dps' : 'support';
+  const nudge = d => Math.max(0.15, 1 + power(d) * 3);
+  if (want === 'main') {
+    const c = opts.filter(d => role(d.id) === 'Main DPS');
+    if (c.length) return pickWeighted(c, nudge, rng);
+  }
+  if (want === 'support') {
+    const c = opts.filter(d => isSupRole(role(d.id)));
+    if (c.length) {
+      if (mainDps != null) {
+        // supports that buff the main attacker's card type, best matches most likely
+        const syn = c.map(d => ({ d, s: cardSynergy(d.id, mainDps, R, KITS) })).filter(x => x.s > 0);
+        if (syn.length) return pickWeighted(syn, x => Math.pow(1 + x.s, 2) * nudge(x.d), rng).d;
+      }
+      return pickWeighted(c, nudge, rng);
+    }
+  }
+  if (want === 'dps') {
+    const c = opts.filter(d => isDpsRole(role(d.id)));
+    if (c.length) return pickWeighted(c, d => nudge(d) * (mainDps != null && cardWeights(R[mainDps]) && supportsFit(team, d.id, R, KITS) ? 1.5 : 1), rng);
+  }
+  return pickWeighted(opts, nudge, rng);
+}
+// A second attacker fits better when the team's supports already buff their card type.
+function supportsFit(team, dpsId, R, KITS) { return team.some(id => isSupRole(Roles.classify(KITS[id], id)) && cardSynergy(id, dpsId, R, KITS) > 2); }
+// Battlefields: the ones this team's kits care about, then random.
+function pickFields(team, KITS, rng) {
+  const want = new Map();
+  for (const id of team) JSON.stringify(KITS[id], (key, v) => { if (key === 'field' && Array.isArray(v)) v.forEach(f => want.set(f, (want.get(f) || 0) + 1)); return v; });
+  const out = [...want.entries()].filter(([f]) => E.FIELDS.includes(f)).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 3);
+  const rest = E.FIELDS.filter(f => !out.includes(f));
+  while (out.length < 3) out.push(rest.splice(rnd(rng, rest.length), 1)[0]);
+  return out;
+}
+// Lineup: best two damage dealers and the best support start; the strongest of the rest come in first.
+function lineup(team, R, KITS) {
+  const info = team.map(id => ({ id, role: Roles.classify(KITS[id], id), v: servantValue(R[id], KITS) }));
+  const dps = info.filter(x => x.role === 'Main DPS' || x.role === 'Sub DPS').sort((a, b) => b.v - a.v);
+  const sup = info.filter(x => x.role === 'Utility Support' || x.role === 'Healer').sort((a, b) => (E.META.includes(b.id) - E.META.includes(a.id)) || b.v - a.v);
+  const start = [];
+  if (sup[0]) start.push(sup[0]);
+  for (const x of dps) if (start.length < 3) start.push(x);
+  for (const x of info.sort((a, b) => b.v - a.v)) if (start.length < 3 && !start.includes(x)) start.push(x);
+  const rest = info.filter(x => !start.includes(x)).sort((a, b) => b.v - a.v);
+  // put the support in the middle of the starters, attackers on the outside
+  return [...start, ...rest].map(x => x.id);
+}
+
+// ---------------------------------------------------------------- Battle helpers
+const alive = (g, p) => E.front(g, p).filter(u => !u.dead);
+const hpFrac = u => Math.max(0, u.hp) / E.maxHp(u);
+const isDps = u => { const r = Roles.classify(u.kit, u.sid); return r === 'Main DPS' || r === 'Sub DPS'; };
+function attackPower(u) { return u.d.atk / 100 * (1 + E.sumStat(u, 'atk') / 100) * (isDps(u) ? 1.25 : 1) * (u.kit.np && u.kit.np.tgt && u.kit.np.tgt !== 'none' ? 1 : 0.7); }
+function threat(u) { return (u.np >= 100 ? 2 : 1 + u.np / 150) * u.d.atk / 10000; }
+function walkEffects(list, f) { if (!Array.isArray(list)) return; for (const e of list) { if (!e) continue; f(e); if (e.eff) walkEffects(e.eff, f); } }
+function enemyPriority(u) {
+  return threat(u) * 0.45 + (1 - hpFrac(u)) * 0.9 + (isDps(u) ? 0.25 : 0);
+}
+function allySkillValue(skill, target) {
+  let value = attackPower(target) * 0.002;
+  walkEffects(skill.e, e => {
+    if (e.to !== 'ally') return;
+    if (e.k === 'buff' && CARD_STAT && Object.values(CARD_STAT).includes(e.s)) {
+      const color = Object.keys(CARD_STAT).find(c => CARD_STAT[c] === e.s);
+      const weights = cardWeights(target.d), total = weights.B + weights.A + weights.Q || 1;
+      value += Math.max(0, e.v || 0) * weights[color] / total * 0.6;
+    } else if (e.k === 'buff' && ['atk', 'npDmg', 'critDmg', 'special'].includes(e.s)) {
+      value += Math.max(0, e.v || 0) * (isDps(target) ? 0.2 : 0.06);
+    } else if (e.k === 'np' && !E.hasNoNP(target)) {
+      value += (e.v || 0) * (target.np + (e.v || 0) >= 100 ? 0.75 : 0.16) * (isDps(target) ? 1.2 : 1);
+    } else if (e.k === 'heal') {
+      value += Math.min(Math.max(0, E.maxHp(target) - target.hp), e.v || 0) * 0.0012;
+    } else if (e.k === 'guts') value += hpFrac(target) < 0.45 ? 8 : 1;
+  });
+  return value;
+}
+function skillProfile(sk) {
+  const p = { off: 0, def: 0, heal: 0, charge: 0, enemy: 0, ctrl: 0, selfKo: false, selfHarm: false };
+  walkEffects(sk.e, e => {
+    const to = e.to || 'self'; const foe = to === 'enemy' || to === 'enemies';
+    if (e.k === 'koSelf') p.selfKo = true;
+    if (e.k === 'selfDmg' || e.k === 'hpLoss' || (e.k === 'control' && !foe)) p.selfHarm = true;
+    if (foe) { p.enemy++; if (e.k === 'control') p.ctrl++; return; }
+    if (e.k === 'np') p.charge += e.v || 0;
+    else if (e.k === 'heal' || (e.k === 'buff' && e.s === 'hpRegen')) p.heal++;
+    else if (e.k === 'cleanse') p.heal++;
+    else if (e.k === 'buff' && ['invincible', 'evade', 'taunt', 'dmgCut', 'def', 'guts', 'specialDef', 'trueInvincible'].includes(e.s)) p.def++;
+    else if (e.k === 'guts') p.def++;
+    else if (e.k === 'buff') p.off++;
+  });
+  return p;
+}
+
+// ---------------------------------------------------------------- Skills
+function planSkills(g, p, rng) {
+  const c = E.cloneGame(g, 1);
+  const P = c.players[p]; const foes = alive(c, 1 - p); const mine = alive(c, p);
+  if (!foes.length || !mine.length) return { skillQueue: [], masterQueue: [], sealQueue: null };
+  const danger = foes.some(f => f.np >= 100) || c.turn >= 3;
+  const focus = foes.slice().sort((a, b) => enemyPriority(b) - enemyPriority(a))[0];
+  const scary = foes.slice().sort((a, b) => (threat(b) + (isDps(b) ? 0.2 : 0)) - (threat(a) + (isDps(a) ? 0.2 : 0)))[0];
+  const carry = mine.slice().sort((a, b) => attackPower(b) - attackPower(a))[0];
+  // who to charge: whoever an NP charge would push over 100, else the carry
+  const chargeTarget = amt => mine.filter(u => !E.hasNoNP(u) && u.np < 100).sort((a, b) => ((b.np + amt >= 100) - (a.np + amt >= 100)) || (attackPower(b) - attackPower(a)))[0] || carry;
+  const queued = [];
+  for (const u of mine) {
+    if (!E.canAct(u)) continue;
+    u.kit.sk.forEach((sk, i) => {
+      if (!E.skillUsable(c, u, i).ok) return;
+      const pr = skillProfile(sk);
+      if (pr.selfKo) return; // sacrifice skills are left alone
+      if (pr.selfHarm && hpFrac(u) < 0.5) return;
+      const onlyDef = pr.def && !pr.off && !pr.charge && !pr.enemy;
+      if (onlyDef && !(danger || hpFrac(u) < 0.7) && (rng || Math.random)() < 0.6) return;
+      const onlyHeal = pr.heal && !pr.off && !pr.charge && !pr.def && !pr.enemy;
+      if (onlyHeal && !mine.some(a => hpFrac(a) < 0.75)) return;
+      const kind = E.skillTargetKind(u, i);
+      let target = null;
+      if (kind === 'ally') {
+        const ok = mine.filter(a => E.allyTargetOk(c, { uid: u.uid, i, kind: 'ally' }, a.uid));
+        const pool = ok.length ? ok : mine;
+        target = pool.slice().sort((a, b) => allySkillValue(sk, b) - allySkillValue(sk, a) || attackPower(b) - attackPower(a))[0].uid;
+      } else if (kind === 'enemy') target = (pr.ctrl ? scary : focus).uid;
+      const opt = E.skillOption(u, i); let ov;
+      if (opt) ov = opt.kind === 'npType' ? (opt.def || opt.options[0]) : (opt.options.find(o => !o.stars || E.plannedStars(c, p) >= o.stars) || opt.options[0]).v;
+      const r = E.queueSkill(c, p, u.uid, i, target, ov);
+      if (r.ok) queued.push(u.uid);
+    });
+  }
+  // Master skills
+  const ms = i => E.masterUsable(c, p, i).ok;
+  const hurt = mine.slice().sort((a, b) => hpFrac(a) - hpFrac(b))[0];
+  if (P.mc === 'atlas') {
+    // Dust of Osiris: shield whoever is in the most danger when an enemy NP is ready
+    const foeNp = foes.some(f => f.np >= 100 && E.canAct(f));
+    const fragile = mine.filter(u => !E.has(u, 'invincible')).sort((a, b) => hpFrac(a) - hpFrac(b) || attackPower(b) - attackPower(a))[0];
+    if (ms(0) && fragile && (foeNp || hpFrac(fragile) < 0.3)) E.queueMaster(c, p, 0, (foeNp && carry && hpFrac(carry) < 0.6 ? carry : fragile).uid);
+    // Rain of Isis: clear a servant held down by debuffs (stun, charm, seals, DoTs)
+    const debuffed = mine.map(u => ({ u, n: u.buffs.filter(b => b.debuff).length + (E.canAct(u) ? 0 : 3) })).filter(x => x.n >= 2).sort((a, b) => b.n - a.n)[0];
+    if (ms(1) && debuffed) E.queueMaster(c, p, 1, debuffed.u.uid);
+    // Eye of Medjed: refresh the servant with the most cooldown waiting
+    const cds = mine.map(u => ({ u, w: u.cds.reduce((a, b) => a + Math.min(2, b), 0) * (isDps(u) ? 1.3 : 1) })).sort((a, b) => b.w - a.w)[0];
+    if (ms(2) && cds && cds.w >= 3) E.queueMaster(c, p, 2, cds.u.uid);
+  } else {
+  if (ms(0) && hurt && E.maxHp(hurt) - hurt.hp > 2200) E.queueMaster(c, p, 0, hurt.uid);
+  const npNow = mine.filter(u => u.np >= 100 && E.canAct(u)).sort((a, b) => attackPower(b) - attackPower(a))[0];
+  if (ms(1) && (npNow || c.turn >= 4)) E.queueMaster(c, p, 1, (npNow || carry).uid);
+  if (ms(2)) {
+    const weak = mine.filter(u => hpFrac(u) < 0.2 && !E.has(u, 'noSwap')).sort((a, b) => hpFrac(a) - hpFrac(b))[0];
+    const fresh = P.reserve.map(id => c.units[id]).filter(u => !u.dead && hpFrac(u) > 0.7 && !E.has(u, 'noSwap')).sort((a, b) => attackPower(b) - attackPower(a))[0];
+    if (weak && fresh) E.queueMaster(c, p, 2, weak.uid, fresh.uid);
+  }
+  }
+  // Command Seal: push the carry into an NP when it's close, or save a carry about to fall
+  if (E.sealUsable(c, p).ok) {
+    const almost = mine.filter(u => !E.hasNoNP(u) && u.np < 100 && u.np >= 30 && isDps(u)).sort((a, b) => attackPower(b) - attackPower(a))[0];
+    if (almost && c.turn >= 3 && E.sealTargetOk(c, p, 'np', almost.uid)) E.queueSeal(c, p, 'np', almost.uid);
+    else if (carry && hpFrac(carry) < 0.25 && E.sealTargetOk(c, p, 'heal', carry.uid)) E.queueSeal(c, p, 'heal', carry.uid);
+  }
+  return JSON.parse(JSON.stringify({ skillQueue: P.skillQueue, masterQueue: P.masterQueue, sealQueue: P.sealQueue }));
+}
+
+// ---------------------------------------------------------------- Cards (look-ahead)
+function evaluate(before, after, p) {
+  let s = 0;
+  for (const id of before.players[1 - p].order) {
+    const a = before.units[id], b = after.units[id]; if (a.dead) continue;
+    const mh = E.maxHp(a);
+    const dealt = Math.max(0, a.hp - Math.max(0, b.hp)) / mh;
+    s += Math.min(1, dealt) * (1 + threat(a) * 0.3);
+    if (b.dead) s += 1.4 + threat(a) * 0.4;
+    s += (a.np - b.np) / 300; // drained enemy gauge
+  }
+  for (const id of before.players[p].order) {
+    const a = before.units[id], b = after.units[id]; if (a.dead) continue;
+    if (b.dead) s -= 1.5;
+    s += (Math.min(E.npCap(b), b.np) - a.np) / 260;      // NP built (firing an NP spends it; the damage has to pay for it)
+    s -= Math.max(0, a.hp - b.hp) / E.maxHp(a) * 0.6;
+  }
+  s += (after.players[p].stars - before.players[p].stars) / 120;
+  return s;
+}
+function planCards(g, p) {
+  const P = g.players[p];
+  const pool = E.availableNPs(g, p).concat(P.hand);
+  const foes = alive(g, 1 - p);
+  if (!pool.length || !foes.length) return [];
+  const n = Math.min(3, pool.length);
+  const seqs = [];
+  const rec = (pick, used) => { if (pick.length === n) { seqs.push(pick.slice()); return; } for (let i = 0; i < pool.length; i++) if (!used.has(i)) { used.add(i); pick.push(pool[i]); rec(pick, used); pick.pop(); used.delete(i); } };
+  rec([], new Set());
+  // A ready NP always goes off: only chains that use every ready NP (up to 3) are considered
+  const ready = E.availableNPs(g, p).filter(c => E.canAct(g.units[c.uid])).slice(0, n);
+  if (ready.length) { const must = seqs.filter(s => ready.every(r => s.some(c => c.id === r.id))); if (must.length) seqs.splice(0, seqs.length, ...must); }
+  // cap the work on huge hands: keep the most promising sequences by a quick heuristic
+  let cands = seqs;
+  if (cands.length > 160) {
+    const quick = s => s.reduce((a, c, k) => a + (c.type === 'NP' ? 6 : { B: 1.5, A: 1, Q: 0.8 }[E.cardColor(g, c)] || 1) + (k && c.uid === s[0].uid ? 0.6 : 0), 0) + (new Set(s.map(c => E.cardColor(g, c))).size === 1 ? 1 : 0);
+    cands = cands.sort((a, b) => quick(b) - quick(a)).slice(0, 160);
+  }
+  const targets = foes.map(f => f.uid);
+  const targetPlans = [];
+  for (const target of targets) targetPlans.push([target, target, target]);
+  for (let offset = 0; offset < targets.length; offset++) {
+    targetPlans.push(Array.from({ length: n }, (_, i) => targets[(offset + i) % targets.length]));
+  }
+  let best = null, bestScore = -Infinity;
+  const seed = (g.turn * 7919 + p * 104729) >>> 0;
+  for (const s of cands) for (const plan of targetPlans) {
+    const c = E.cloneGame(g, seed);
+    E.setCards(c, p, s.map((card, i) => ({ ...card, target: plan[i] || plan[0] })));
+    E.setCards(c, 1 - p, []);
+    try { E.resolveCards(c); } catch (e) { continue; }
+    const sc = evaluate(g, c, p);
+    if (sc > bestScore) { bestScore = sc; best = s.map((card, i) => ({ id: card.id, target: plan[i] || plan[0] })); }
+  }
+  return best || pool.slice(0, n).map(card => ({ id: card.id, target: targets[0] }));
+}
+
+// The CPU wears either uniform, about half the time each.
+function pickMystic(rng) { return (rng || Math.random)() < 0.5 ? 'atlas' : 'chaldea'; }
+const API = { pickMystic, draftPick, pickFields, lineup, planSkills, planCards, servantValue };
+if (isNode) module.exports = API; else root.CPU = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
 <script src="/socket.io/socket.io.js"></script>
 <script>// UI for the FGO PvP battler: hot-seat on one device, or online rooms when served with socket.io (see the Online section).
 (function () {
@@ -4489,7 +4818,26 @@ function buffBadge(b, u) {
 }
 const $ = sel => document.querySelector(sel);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const PN = p => (app.net && app.net.match ? app.net.match.names[p] : `Player ${p + 1}`);
+const PN = p => (app.net && app.net.match ? app.net.match.names[p] : app.cpu != null ? (p === app.cpu ? 'CPU' : 'You') : `Player ${p + 1}`);
+// ---- Battle the CPU on this device: the CPU plays side app.cpu with the same planner the online CPU uses.
+const AIX = window.CPU;
+const cpuTurn = p => app.cpu != null && p === app.cpu && !NET();
+function cpuDraftSoon() {
+  const D = app.draft; if (!D || D.i >= D.order.length || !cpuTurn(D.order[D.i])) return;
+  setTimeout(() => { if (app.draft !== D || !cpuTurn(D.order[D.i])) return; const p = D.order[D.i]; const d = AIX.draftPick(D.teams[p], D.taken, R, KITS) || randomChoice(D.teams[p], D.taken); if (d) applyPick(p, d.id); }, 550);
+}
+function cpuSkills(g, p) {
+  const plan = AIX.planSkills(g, p);
+  for (const x of plan.skillQueue || []) { try { E.queueSkill(g, p, x.uid, x.i, x.target, x.opt); } catch (e) { /* skipped */ } }
+  for (const m of plan.masterQueue || []) { try { if (!E.isSwap(g, p, m.i)) E.queueMaster(g, p, m.i, m.target); } catch (e) { /* skipped */ } }
+  if (plan.sealQueue) { try { E.queueSeal(g, p, plan.sealQueue.kind, plan.sealQueue.uid); } catch (e) { /* skipped */ } }
+}
+function cpuCards(g, p) {
+  const pool = E.availableNPs(g, p).concat(g.players[p].hand);
+  const sel = AIX.planCards(g, p).map(x => ({ ...pool.find(c => c.id === x.id), target: x.target })).filter(c => c.id != null);
+  E.setCards(g, p, sel);
+}
+function startCpu(quick) { app.cpu = 1; app.localPlay = true; app.fields = null; app.opts.mcs = ['chaldea', AIX.pickMystic ? AIX.pickMystic() : 'chaldea']; return quick ? quickStart() : startDraft(); }
 // Online helpers: NET() is the running online match (null in hot-seat), SEAT() this browser's side (null = spectator).
 const NET = () => (app.net && app.net.match) || null;
 const SEAT = () => (NET() ? app.net.seat : null);
@@ -4513,7 +4861,7 @@ function startDraft(first0) {
   app.browse = null;
   app.draft = { first, order: E.snakeOrder(first), i: 0, teams: [[], []], taken: new Set(), filter: 'All', rar: 'All', role: 'All', focus: null, search: '', mode: 'servant', modeMenu: false };
   app.screen = 'draft';
-  render();
+  render(); cpuDraftSoon();
 }
 // Random picks always leave a team able to finish with two 5★ servants: picks that would make that impossible
 // are skipped, and once the slots left equal the 5★s still needed, only 5★s are offered.
@@ -4556,6 +4904,7 @@ function quickStart() {
 // ---------------------------------------------------------------- Draft
 function draftPick(id) {
   const D = app.draft; const p = D.order[D.i];
+  if (cpuTurn(p)) return;
   if (!E.canPick(D.teams[p], id, D.taken, R).ok) return;
   if (NET()) { if (SEAT() !== p) return; D.focus = null; netSend('act', { t: 'pick', id }); return render(); }
   applyPick(p, id);
@@ -4564,7 +4913,7 @@ function applyPick(p, id, instant) {
   const D = app.draft;
   D.teams[p].push(id); D.taken.add(id); D.i += 1; if (D.focus === id) D.focus = null;
   if (D.i >= D.order.length) return startFieldPick(D.teams, instant);
-  if (!instant) { render(); autoPickSoon(); }
+  if (!instant) { render(); autoPickSoon(); cpuDraftSoon(); }
 }
 function randomPick() {
   const D = app.draft; const p = D.order[D.i];
@@ -4822,7 +5171,7 @@ function renderFields() {
   const users = fieldUsers(F.teams);
   const mine = F.picks[p];
   return `<div class="lineup fieldpick"><p class="eyebrow">Battlefields · ${PN(p)}</p><h2>${PN(p)}: pick 3 battlefields</h2>
-    <p class="hint">${NET() ? 'Your picks stay hidden from your opponent.' : p === 0 ? 'Player 2, look away.' : 'Player 1, look away.'} One of your 3 is drawn at random and alternates with one of your opponent's every 2 turns.</p>
+    <p class="hint">${NET() || app.cpu != null ? 'Your picks stay hidden from your opponent.' : p === 0 ? 'Player 2, look away.' : 'Player 1, look away.'} One of your 3 is drawn at random and alternates with one of your opponent's every 2 turns.</p>
     ${users.length ? `<p class="hint">Field-boosted servants in this game: ${users.map(x => `<b>${esc(R[x.id].name)}</b> (${x.fields.map(E.fieldName).join(', ')})`).join('; ')}.</p>` : '<p class="hint">No drafted servant has a field-boosted effect, so the field is flavour this game.</p>'}
     <div class="fieldgrid">${E.FIELDS.map(f => { const k = mine.indexOf(f); return `<button class="fieldcard${k >= 0 ? ' set' : ''}" data-act="field" data-f="${esc(f)}" aria-pressed="${k >= 0}">${window.Scenes ? `<span class="fthumb" aria-hidden="true">${Scenes.sceneSVG(f)}</span>` : ''}<span class="fico">${I.svg(FIELD_ICON[f] || 'sparkle')}</span><b>${esc(E.fieldName(f))}</b><small>${esc(FIELD_TEXT[f] || '')}</small>${k >= 0 ? `<span class="fnum">${k + 1}</span>` : ''}</button>`; }).join('')}</div>
     <div class="row"><button data-act="field-random">Random 3</button><button class="primary" data-act="field-done" ${mine.length === 3 ? '' : 'disabled'}>${NET() ? 'Lock in battlefields' : p === 0 ? 'Done, Player 2 next' : 'Draw the battlefields'}</button></div></div>`;
@@ -4855,7 +5204,7 @@ async function startTurnUI() {
 }
 function beginStage(stage, actor) {
   const u = app.ui; u.stage = stage; u.actor = actor; u.targeting = null; u.sel = []; u.pendingSlot = null;
-  if (NET()) u.cover = null;
+  if (NET() || app.cpu != null) u.cover = null;
   else if (stage === 'skills' || stage === 'cards') {
     u.cover = { title: `${PN(actor)}: ${stage === 'skills' ? 'choose skills' : 'choose cards'}`, text: `${PN(1 - actor)}, look away. Your choices stay hidden until both players lock in.`, btn: `Show ${PN(actor)}'s ${stage === 'skills' ? 'skills' : 'hand'}` };
   } else u.cover = null;
@@ -4868,7 +5217,8 @@ function lockSkills() {
     netSend('act', { t: 'skills', skillQueue: P.skillQueue, masterQueue: P.masterQueue, sealQueue: P.sealQueue });
     u.stage = 'wait'; u.waitFor = 'skills'; u.targeting = null; return render();
   }
-  if (u.actor === 0) return beginStage('skills', 1);
+  if (u.actor === 0 && app.cpu === 1) cpuSkills(app.g, 1);
+  else if (u.actor === 0) return beginStage('skills', 1);
   u.revealFrom = app.g.log.length;
   const pre = E.snap(app.g); app.g.fx = [];
   E.resolveSkills(app.g);
@@ -4900,7 +5250,8 @@ function lockCards() {
     u.stage = 'wait'; u.waitFor = 'cards'; u.pendingSlot = null; return render();
   }
   E.setCards(g, u.actor, u.sel.map(s => ({ ...s.card, target: s.target })));
-  if (u.actor === 0) return beginStage('cards', 1);
+  if (u.actor === 0 && app.cpu === 1) cpuCards(g, 1);
+  else if (u.actor === 0) return beginStage('cards', 1);
   u.revealFrom = g.log.length;
   const pre = E.snap(g); g.fx = [];
   E.resolveCards(g);
@@ -5066,7 +5417,7 @@ function turnBar() {
   if (u.stage === 'cards-reveal') return `<div class="turnbar"><p><b>Turn resolved.</b> Each slot went Quick, Arts, then Buster; NPs move at their card type's speed.</p><button class="primary" data-act="next-turn">Start turn ${g.turn}</button></div>`;
   if (u.stage === 'over') {
     const w = g.winner;
-    return `<div class="turnbar over"><p><b>${w === 'draw' ? 'Draw' : `${PN(w)} wins`}</b> on turn ${g.turn}. Servants left: P1 ${E.aliveCount(g, 0)}, P2 ${E.aliveCount(g, 1)}.${g.limitBy === 'hp' ? ` Average HP left: P1 ${Math.round(E.hpPct(g, 0) * 100)}%, P2 ${Math.round(E.hpPct(g, 1) * 100)}%.` : ''}</p><div class="row"><button class="primary" data-act="rematch">Rematch, same teams</button><button data-act="new-draft">New draft</button><button data-act="open-stats">Battle stats</button></div></div>`;
+    return `<div class="turnbar over"><p><b>${w === 'draw' ? 'Draw' : `${PN(w)} wins`}</b> on turn ${g.turn}. Servants left: ${esc(PN(0))} ${E.aliveCount(g, 0)}, ${esc(PN(1))} ${E.aliveCount(g, 1)}.${g.limitBy === 'hp' ? ` Average HP left: ${esc(PN(0))} ${Math.round(E.hpPct(g, 0) * 100)}%, ${esc(PN(1))} ${Math.round(E.hpPct(g, 1) * 100)}%.` : ''}</p><div class="row"><button class="primary" data-act="rematch">Rematch, same teams</button><button data-act="new-draft">New draft</button><button data-act="open-stats">Battle stats</button></div></div>`;
   }
   if (u.stage === 'skills' || u.stage === 'cards') {
     const mine = !u.cover && (!NET() || SEAT() === u.actor);
@@ -5872,7 +6223,7 @@ function renderSetup() {
     <p class="lede">Two players, one device. Snake-draft ${E.CFG.picks} servants under a ${E.CFG.costCap} cost cap with at most two 5★, set a lineup, then fight. Each turn both players secretly pick skills, then secretly pick three cards. Cards resolve slot by slot, and within a slot Quick goes before Arts, which goes before Buster. NPs move at their card type's speed.</p>
     <div class="opt-row mcquick"><span class="hint">Mystic Codes for <b>Quick start</b> (in a draft, each player picks theirs while setting their order):</span>${[0, 1].map(p => `<span class="mcq"><b>P${p + 1}</b>${Object.keys(E.MYSTIC).map(k => `<button class="chip${(app.opts.mcs || ['chaldea', 'chaldea'])[p] === k ? ' on' : ''}" data-act="mc-quick" data-p="${p}" data-mc="${k}">${I.badge(MC_ICON[k], { plain: true, size: 'sm' })}${esc(E.MYSTIC[k].n.replace(' Uniform', ''))}</button>`).join('')}</span>`).join('')}</div>
     <div class="opt-row"><button class="toggle" data-act="toggle-seals" role="switch" aria-checked="${app.opts.seals}"><span class="knob" aria-hidden="true"></span><span><b>Command Seals</b> ${app.opts.seals ? 'on' : 'off'}</span></button><span class="hint">Once per game, each player can fully heal a servant or give one +100% NP, on the field or in reserve.</span></div>
-    <div class="row"><button class="primary" data-act="start-draft">Start the draft</button><button data-act="quick">Quick start with random teams</button><button data-act="browse-open">Browse servants &amp; kits</button>${ONLINE ? '<button data-act="net-home">Back to online play</button>' : ''}</div>
+    <div class="row"><button class="primary" data-act="start-draft">Start the draft</button><button data-act="quick">Quick start with random teams</button><button data-act="cpu-quick">Battle the CPU</button><button data-act="cpu-draft">Draft vs the CPU</button><button data-act="browse-open">Browse servants &amp; kits</button>${ONLINE ? '<button data-act="net-home">Back to online play</button>' : ''}</div>
     <details class="affchart"><summary>Class affinity chart</summary>${affinityChart()}</details>
     <dl class="rules"><div><dt>Damage</dt><dd>FGO's damage formula (ATK × 0.23 × card value × class multiplier × class and attribute affinity × buffs. Advantage 2×, disadvantage 0.5×; Berserkers deal 1.5× and take 2×), then × 0.2. HP is full FGO HP.</dd></div>
     <div><dt>NP gauge</dt><dd>NP Charge ATK × card NP value per hit, plus NP Charge DEF per hit taken. AoE NPs earn gauge from every target.</dd></div>
@@ -6068,7 +6419,8 @@ function renderLanding() {
       <div class="joinrow"><label class="fld"><span>Room code</span><input id="codeIn" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(n.code)}" placeholder="ABCD"></label><button data-act="net-join" ${n.connected ? '' : 'disabled'}>Join</button></div>
       ${n.connected ? '' : '<p class="hint">Connecting to the server…</p>'}
     </div>
-    <p class="hint"><button class="linkbtn" data-act="net-local">Play on one device instead</button></p></div>`;
+    <div class="cpurow"><button class="primary big" data-act="cpu-quick">Battle the CPU</button><button data-act="cpu-draft">Draft vs the CPU</button></div>
+    <p class="hint"><button class="linkbtn" data-act="net-local">Play on one device instead</button> · battling the CPU runs on this device, no room needed</p></div>`;
 }
 // Servant list and kits, for looking around while waiting for a battle (lobby and the one-device setup screen).
 function renderBrowse(where) {
@@ -6122,7 +6474,7 @@ async function netClick(a, el) {
     case 'net-cpu': return netSend('startCpu', {});
     case 'net-copy': { const link = el.dataset.link; try { await navigator.clipboard.writeText(link); toast('Invite link copied.'); } catch (_) { toast(link, 8000); } return; }
     case 'net-local': app.localPlay = true; app.screen = 'setup'; return render();
-    case 'net-home': app.localPlay = false; resetBattleView(); app.screen = n.room ? 'lobby' : 'landing'; return render();
+    case 'net-home': app.localPlay = false; app.cpu = null; resetBattleView(); app.screen = n.room ? 'lobby' : 'landing'; return render();
     case 'net-end': if (!n.confirmEnd) { n.confirmEnd = true; render(); setTimeout(() => { if (n.confirmEnd) { n.confirmEnd = false; render(); } }, 4000); return; } n.confirmEnd = false; return netSend('end', {});
     case 'net-go': return netSend('post', { choice: 'go' });
     case 'net-lobby': return netSend('post', { choice: 'lobby' });
@@ -6251,8 +6603,10 @@ document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-act]'); if (!el) return;
   const a = el.dataset.act; const g = app.g; const u = app.ui;
   switch (a) {
-    case 'start-draft': return startDraft();
-    case 'quick': return quickStart();
+    case 'start-draft': app.cpu = null; return startDraft();
+    case 'quick': app.cpu = null; return quickStart();
+    case 'cpu-draft': return startCpu(false);
+    case 'cpu-quick': return startCpu(true);
     case 'filter': PS().filter = el.dataset.c; return render();
     case 'role': PS().role = el.dataset.r; return render();
     case 'rar': PS().rar = el.dataset.r; return render();
@@ -6276,13 +6630,13 @@ document.addEventListener('click', ev => {
     case 'order': { const L = app.lineup; const o = L.orders[L.p]; const id = +el.dataset.id; const k = o.indexOf(id); if (k >= 0) o.splice(k, 1); else o.push(id); return render(); }
     case 'field': { const F = app.fieldPick; const m = F.picks[F.p]; const f = el.dataset.f; const k = m.indexOf(f); if (k >= 0) m.splice(k, 1); else if (m.length < 3) m.push(f); return render(); }
     case 'field-random': { const F = app.fieldPick; F.picks[F.p] = [...E.FIELDS].sort(() => Math.random() - 0.5).slice(0, 3); return render(); }
-    case 'field-done': { const F = app.fieldPick; if (F.picks[F.p].length !== 3) return; if (NET()) { netSend('act', { t: 'fields', picks: F.picks[F.p] }); F.sent = true; return render(); } if (F.p === 0) { F.p = 1; return render(); } return finishFields(); }
+    case 'field-done': { const F = app.fieldPick; if (F.picks[F.p].length !== 3) return; if (NET()) { netSend('act', { t: 'fields', picks: F.picks[F.p] }); F.sent = true; return render(); } if (F.p === 0) { if (app.cpu === 1) { F.picks[1] = AIX.pickFields(F.teams[1], KITS); return finishFields(); } F.p = 1; return render(); } return finishFields(); }
     case 'fields-done': { const F = app.fieldPick; app.lineup = { p: NET() ? SEAT() : 0, orders: [[], []], teams: F.teams }; app.screen = 'lineup'; return render(); }
     case 'order-reset': app.lineup.orders[app.lineup.p] = []; return render();
     case 'order-random': { const L = app.lineup; const o = L.teams[L.p].slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } L.orders[L.p] = o; return render(); }
     case 'random-pick': return randomPick();
     case 'random-rest': return randomizeRest();
-    case 'order-done': { const L = app.lineup; L.mc = L.mc || ['chaldea', 'chaldea']; if (NET()) { if (L.orders[L.p].length !== E.CFG.picks) return; netSend('act', { t: 'lineup', order: L.orders[L.p], mc: L.mc[L.p] }); L.sent = true; return render(); } if (L.p === 0) { L.p = 1; return render(); } return startBattle(L.orders, { mcs: L.mc.slice() }); }
+    case 'order-done': { const L = app.lineup; L.mc = L.mc || ['chaldea', 'chaldea']; if (NET()) { if (L.orders[L.p].length !== E.CFG.picks) return; netSend('act', { t: 'lineup', order: L.orders[L.p], mc: L.mc[L.p] }); L.sent = true; return render(); } if (L.p === 0) { if (app.cpu === 1) { L.orders[1] = AIX.lineup(L.teams[1], R, KITS); L.mc[1] = AIX.pickMystic ? AIX.pickMystic() : 'chaldea'; return startBattle(L.orders, { mcs: L.mc.slice() }); } L.p = 1; return render(); } return startBattle(L.orders, { mcs: L.mc.slice() }); }
     case 'mc-quick': { app.opts.mcs = (app.opts.mcs || ['chaldea', 'chaldea']).slice(); app.opts.mcs[+el.dataset.p] = el.dataset.mc; return render(); }
     case 'mc-pick': { const L = app.lineup; L.mc = L.mc || ['chaldea', 'chaldea']; L.mc[L.p] = el.dataset.mc; return render(); }
     case 'uncover': u.cover = null; return render();

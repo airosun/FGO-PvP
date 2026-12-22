@@ -34,7 +34,26 @@ function buffBadge(b, u) {
 }
 const $ = sel => document.querySelector(sel);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const PN = p => (app.net && app.net.match ? app.net.match.names[p] : `Player ${p + 1}`);
+const PN = p => (app.net && app.net.match ? app.net.match.names[p] : app.cpu != null ? (p === app.cpu ? 'CPU' : 'You') : `Player ${p + 1}`);
+// ---- Battle the CPU on this device: the CPU plays side app.cpu with the same planner the online CPU uses.
+const AIX = window.CPU;
+const cpuTurn = p => app.cpu != null && p === app.cpu && !NET();
+function cpuDraftSoon() {
+  const D = app.draft; if (!D || D.i >= D.order.length || !cpuTurn(D.order[D.i])) return;
+  setTimeout(() => { if (app.draft !== D || !cpuTurn(D.order[D.i])) return; const p = D.order[D.i]; const d = AIX.draftPick(D.teams[p], D.taken, R, KITS) || randomChoice(D.teams[p], D.taken); if (d) applyPick(p, d.id); }, 550);
+}
+function cpuSkills(g, p) {
+  const plan = AIX.planSkills(g, p);
+  for (const x of plan.skillQueue || []) { try { E.queueSkill(g, p, x.uid, x.i, x.target, x.opt); } catch (e) { /* skipped */ } }
+  for (const m of plan.masterQueue || []) { try { if (!E.isSwap(g, p, m.i)) E.queueMaster(g, p, m.i, m.target); } catch (e) { /* skipped */ } }
+  if (plan.sealQueue) { try { E.queueSeal(g, p, plan.sealQueue.kind, plan.sealQueue.uid); } catch (e) { /* skipped */ } }
+}
+function cpuCards(g, p) {
+  const pool = E.availableNPs(g, p).concat(g.players[p].hand);
+  const sel = AIX.planCards(g, p).map(x => ({ ...pool.find(c => c.id === x.id), target: x.target })).filter(c => c.id != null);
+  E.setCards(g, p, sel);
+}
+function startCpu(quick) { app.cpu = 1; app.localPlay = true; app.fields = null; app.opts.mcs = ['chaldea', AIX.pickMystic ? AIX.pickMystic() : 'chaldea']; return quick ? quickStart() : startDraft(); }
 // Online helpers: NET() is the running online match (null in hot-seat), SEAT() this browser's side (null = spectator).
 const NET = () => (app.net && app.net.match) || null;
 const SEAT = () => (NET() ? app.net.seat : null);
@@ -58,7 +77,7 @@ function startDraft(first0) {
   app.browse = null;
   app.draft = { first, order: E.snakeOrder(first), i: 0, teams: [[], []], taken: new Set(), filter: 'All', rar: 'All', role: 'All', focus: null, search: '', mode: 'servant', modeMenu: false };
   app.screen = 'draft';
-  render();
+  render(); cpuDraftSoon();
 }
 // Random picks always leave a team able to finish with two 5★ servants: picks that would make that impossible
 // are skipped, and once the slots left equal the 5★s still needed, only 5★s are offered.
@@ -101,6 +120,7 @@ function quickStart() {
 // ---------------------------------------------------------------- Draft
 function draftPick(id) {
   const D = app.draft; const p = D.order[D.i];
+  if (cpuTurn(p)) return;
   if (!E.canPick(D.teams[p], id, D.taken, R).ok) return;
   if (NET()) { if (SEAT() !== p) return; D.focus = null; netSend('act', { t: 'pick', id }); return render(); }
   applyPick(p, id);
@@ -109,7 +129,7 @@ function applyPick(p, id, instant) {
   const D = app.draft;
   D.teams[p].push(id); D.taken.add(id); D.i += 1; if (D.focus === id) D.focus = null;
   if (D.i >= D.order.length) return startFieldPick(D.teams, instant);
-  if (!instant) { render(); autoPickSoon(); }
+  if (!instant) { render(); autoPickSoon(); cpuDraftSoon(); }
 }
 function randomPick() {
   const D = app.draft; const p = D.order[D.i];
@@ -367,7 +387,7 @@ function renderFields() {
   const users = fieldUsers(F.teams);
   const mine = F.picks[p];
   return `<div class="lineup fieldpick"><p class="eyebrow">Battlefields · ${PN(p)}</p><h2>${PN(p)}: pick 3 battlefields</h2>
-    <p class="hint">${NET() ? 'Your picks stay hidden from your opponent.' : p === 0 ? 'Player 2, look away.' : 'Player 1, look away.'} One of your 3 is drawn at random and alternates with one of your opponent's every 2 turns.</p>
+    <p class="hint">${NET() || app.cpu != null ? 'Your picks stay hidden from your opponent.' : p === 0 ? 'Player 2, look away.' : 'Player 1, look away.'} One of your 3 is drawn at random and alternates with one of your opponent's every 2 turns.</p>
     ${users.length ? `<p class="hint">Field-boosted servants in this game: ${users.map(x => `<b>${esc(R[x.id].name)}</b> (${x.fields.map(E.fieldName).join(', ')})`).join('; ')}.</p>` : '<p class="hint">No drafted servant has a field-boosted effect, so the field is flavour this game.</p>'}
     <div class="fieldgrid">${E.FIELDS.map(f => { const k = mine.indexOf(f); return `<button class="fieldcard${k >= 0 ? ' set' : ''}" data-act="field" data-f="${esc(f)}" aria-pressed="${k >= 0}">${window.Scenes ? `<span class="fthumb" aria-hidden="true">${Scenes.sceneSVG(f)}</span>` : ''}<span class="fico">${I.svg(FIELD_ICON[f] || 'sparkle')}</span><b>${esc(E.fieldName(f))}</b><small>${esc(FIELD_TEXT[f] || '')}</small>${k >= 0 ? `<span class="fnum">${k + 1}</span>` : ''}</button>`; }).join('')}</div>
     <div class="row"><button data-act="field-random">Random 3</button><button class="primary" data-act="field-done" ${mine.length === 3 ? '' : 'disabled'}>${NET() ? 'Lock in battlefields' : p === 0 ? 'Done, Player 2 next' : 'Draw the battlefields'}</button></div></div>`;
@@ -400,7 +420,7 @@ async function startTurnUI() {
 }
 function beginStage(stage, actor) {
   const u = app.ui; u.stage = stage; u.actor = actor; u.targeting = null; u.sel = []; u.pendingSlot = null;
-  if (NET()) u.cover = null;
+  if (NET() || app.cpu != null) u.cover = null;
   else if (stage === 'skills' || stage === 'cards') {
     u.cover = { title: `${PN(actor)}: ${stage === 'skills' ? 'choose skills' : 'choose cards'}`, text: `${PN(1 - actor)}, look away. Your choices stay hidden until both players lock in.`, btn: `Show ${PN(actor)}'s ${stage === 'skills' ? 'skills' : 'hand'}` };
   } else u.cover = null;
@@ -413,7 +433,8 @@ function lockSkills() {
     netSend('act', { t: 'skills', skillQueue: P.skillQueue, masterQueue: P.masterQueue, sealQueue: P.sealQueue });
     u.stage = 'wait'; u.waitFor = 'skills'; u.targeting = null; return render();
   }
-  if (u.actor === 0) return beginStage('skills', 1);
+  if (u.actor === 0 && app.cpu === 1) cpuSkills(app.g, 1);
+  else if (u.actor === 0) return beginStage('skills', 1);
   u.revealFrom = app.g.log.length;
   const pre = E.snap(app.g); app.g.fx = [];
   E.resolveSkills(app.g);
@@ -445,7 +466,8 @@ function lockCards() {
     u.stage = 'wait'; u.waitFor = 'cards'; u.pendingSlot = null; return render();
   }
   E.setCards(g, u.actor, u.sel.map(s => ({ ...s.card, target: s.target })));
-  if (u.actor === 0) return beginStage('cards', 1);
+  if (u.actor === 0 && app.cpu === 1) cpuCards(g, 1);
+  else if (u.actor === 0) return beginStage('cards', 1);
   u.revealFrom = g.log.length;
   const pre = E.snap(g); g.fx = [];
   E.resolveCards(g);
@@ -611,7 +633,7 @@ function turnBar() {
   if (u.stage === 'cards-reveal') return `<div class="turnbar"><p><b>Turn resolved.</b> Each slot went Quick, Arts, then Buster; NPs move at their card type's speed.</p><button class="primary" data-act="next-turn">Start turn ${g.turn}</button></div>`;
   if (u.stage === 'over') {
     const w = g.winner;
-    return `<div class="turnbar over"><p><b>${w === 'draw' ? 'Draw' : `${PN(w)} wins`}</b> on turn ${g.turn}. Servants left: P1 ${E.aliveCount(g, 0)}, P2 ${E.aliveCount(g, 1)}.${g.limitBy === 'hp' ? ` Average HP left: P1 ${Math.round(E.hpPct(g, 0) * 100)}%, P2 ${Math.round(E.hpPct(g, 1) * 100)}%.` : ''}</p><div class="row"><button class="primary" data-act="rematch">Rematch, same teams</button><button data-act="new-draft">New draft</button><button data-act="open-stats">Battle stats</button></div></div>`;
+    return `<div class="turnbar over"><p><b>${w === 'draw' ? 'Draw' : `${PN(w)} wins`}</b> on turn ${g.turn}. Servants left: ${esc(PN(0))} ${E.aliveCount(g, 0)}, ${esc(PN(1))} ${E.aliveCount(g, 1)}.${g.limitBy === 'hp' ? ` Average HP left: ${esc(PN(0))} ${Math.round(E.hpPct(g, 0) * 100)}%, ${esc(PN(1))} ${Math.round(E.hpPct(g, 1) * 100)}%.` : ''}</p><div class="row"><button class="primary" data-act="rematch">Rematch, same teams</button><button data-act="new-draft">New draft</button><button data-act="open-stats">Battle stats</button></div></div>`;
   }
   if (u.stage === 'skills' || u.stage === 'cards') {
     const mine = !u.cover && (!NET() || SEAT() === u.actor);
@@ -1417,7 +1439,7 @@ function renderSetup() {
     <p class="lede">Two players, one device. Snake-draft ${E.CFG.picks} servants under a ${E.CFG.costCap} cost cap with at most two 5★, set a lineup, then fight. Each turn both players secretly pick skills, then secretly pick three cards. Cards resolve slot by slot, and within a slot Quick goes before Arts, which goes before Buster. NPs move at their card type's speed.</p>
     <div class="opt-row mcquick"><span class="hint">Mystic Codes for <b>Quick start</b> (in a draft, each player picks theirs while setting their order):</span>${[0, 1].map(p => `<span class="mcq"><b>P${p + 1}</b>${Object.keys(E.MYSTIC).map(k => `<button class="chip${(app.opts.mcs || ['chaldea', 'chaldea'])[p] === k ? ' on' : ''}" data-act="mc-quick" data-p="${p}" data-mc="${k}">${I.badge(MC_ICON[k], { plain: true, size: 'sm' })}${esc(E.MYSTIC[k].n.replace(' Uniform', ''))}</button>`).join('')}</span>`).join('')}</div>
     <div class="opt-row"><button class="toggle" data-act="toggle-seals" role="switch" aria-checked="${app.opts.seals}"><span class="knob" aria-hidden="true"></span><span><b>Command Seals</b> ${app.opts.seals ? 'on' : 'off'}</span></button><span class="hint">Once per game, each player can fully heal a servant or give one +100% NP, on the field or in reserve.</span></div>
-    <div class="row"><button class="primary" data-act="start-draft">Start the draft</button><button data-act="quick">Quick start with random teams</button><button data-act="browse-open">Browse servants &amp; kits</button>${ONLINE ? '<button data-act="net-home">Back to online play</button>' : ''}</div>
+    <div class="row"><button class="primary" data-act="start-draft">Start the draft</button><button data-act="quick">Quick start with random teams</button><button data-act="cpu-quick">Battle the CPU</button><button data-act="cpu-draft">Draft vs the CPU</button><button data-act="browse-open">Browse servants &amp; kits</button>${ONLINE ? '<button data-act="net-home">Back to online play</button>' : ''}</div>
     <details class="affchart"><summary>Class affinity chart</summary>${affinityChart()}</details>
     <dl class="rules"><div><dt>Damage</dt><dd>FGO's damage formula (ATK × 0.23 × card value × class multiplier × class and attribute affinity × buffs. Advantage 2×, disadvantage 0.5×; Berserkers deal 1.5× and take 2×), then × 0.2. HP is full FGO HP.</dd></div>
     <div><dt>NP gauge</dt><dd>NP Charge ATK × card NP value per hit, plus NP Charge DEF per hit taken. AoE NPs earn gauge from every target.</dd></div>
@@ -1613,7 +1635,8 @@ function renderLanding() {
       <div class="joinrow"><label class="fld"><span>Room code</span><input id="codeIn" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(n.code)}" placeholder="ABCD"></label><button data-act="net-join" ${n.connected ? '' : 'disabled'}>Join</button></div>
       ${n.connected ? '' : '<p class="hint">Connecting to the server…</p>'}
     </div>
-    <p class="hint"><button class="linkbtn" data-act="net-local">Play on one device instead</button></p></div>`;
+    <div class="cpurow"><button class="primary big" data-act="cpu-quick">Battle the CPU</button><button data-act="cpu-draft">Draft vs the CPU</button></div>
+    <p class="hint"><button class="linkbtn" data-act="net-local">Play on one device instead</button> · battling the CPU runs on this device, no room needed</p></div>`;
 }
 // Servant list and kits, for looking around while waiting for a battle (lobby and the one-device setup screen).
 function renderBrowse(where) {
@@ -1667,7 +1690,7 @@ async function netClick(a, el) {
     case 'net-cpu': return netSend('startCpu', {});
     case 'net-copy': { const link = el.dataset.link; try { await navigator.clipboard.writeText(link); toast('Invite link copied.'); } catch (_) { toast(link, 8000); } return; }
     case 'net-local': app.localPlay = true; app.screen = 'setup'; return render();
-    case 'net-home': app.localPlay = false; resetBattleView(); app.screen = n.room ? 'lobby' : 'landing'; return render();
+    case 'net-home': app.localPlay = false; app.cpu = null; resetBattleView(); app.screen = n.room ? 'lobby' : 'landing'; return render();
     case 'net-end': if (!n.confirmEnd) { n.confirmEnd = true; render(); setTimeout(() => { if (n.confirmEnd) { n.confirmEnd = false; render(); } }, 4000); return; } n.confirmEnd = false; return netSend('end', {});
     case 'net-go': return netSend('post', { choice: 'go' });
     case 'net-lobby': return netSend('post', { choice: 'lobby' });
@@ -1796,8 +1819,10 @@ document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-act]'); if (!el) return;
   const a = el.dataset.act; const g = app.g; const u = app.ui;
   switch (a) {
-    case 'start-draft': return startDraft();
-    case 'quick': return quickStart();
+    case 'start-draft': app.cpu = null; return startDraft();
+    case 'quick': app.cpu = null; return quickStart();
+    case 'cpu-draft': return startCpu(false);
+    case 'cpu-quick': return startCpu(true);
     case 'filter': PS().filter = el.dataset.c; return render();
     case 'role': PS().role = el.dataset.r; return render();
     case 'rar': PS().rar = el.dataset.r; return render();
@@ -1821,13 +1846,13 @@ document.addEventListener('click', ev => {
     case 'order': { const L = app.lineup; const o = L.orders[L.p]; const id = +el.dataset.id; const k = o.indexOf(id); if (k >= 0) o.splice(k, 1); else o.push(id); return render(); }
     case 'field': { const F = app.fieldPick; const m = F.picks[F.p]; const f = el.dataset.f; const k = m.indexOf(f); if (k >= 0) m.splice(k, 1); else if (m.length < 3) m.push(f); return render(); }
     case 'field-random': { const F = app.fieldPick; F.picks[F.p] = [...E.FIELDS].sort(() => Math.random() - 0.5).slice(0, 3); return render(); }
-    case 'field-done': { const F = app.fieldPick; if (F.picks[F.p].length !== 3) return; if (NET()) { netSend('act', { t: 'fields', picks: F.picks[F.p] }); F.sent = true; return render(); } if (F.p === 0) { F.p = 1; return render(); } return finishFields(); }
+    case 'field-done': { const F = app.fieldPick; if (F.picks[F.p].length !== 3) return; if (NET()) { netSend('act', { t: 'fields', picks: F.picks[F.p] }); F.sent = true; return render(); } if (F.p === 0) { if (app.cpu === 1) { F.picks[1] = AIX.pickFields(F.teams[1], KITS); return finishFields(); } F.p = 1; return render(); } return finishFields(); }
     case 'fields-done': { const F = app.fieldPick; app.lineup = { p: NET() ? SEAT() : 0, orders: [[], []], teams: F.teams }; app.screen = 'lineup'; return render(); }
     case 'order-reset': app.lineup.orders[app.lineup.p] = []; return render();
     case 'order-random': { const L = app.lineup; const o = L.teams[L.p].slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } L.orders[L.p] = o; return render(); }
     case 'random-pick': return randomPick();
     case 'random-rest': return randomizeRest();
-    case 'order-done': { const L = app.lineup; L.mc = L.mc || ['chaldea', 'chaldea']; if (NET()) { if (L.orders[L.p].length !== E.CFG.picks) return; netSend('act', { t: 'lineup', order: L.orders[L.p], mc: L.mc[L.p] }); L.sent = true; return render(); } if (L.p === 0) { L.p = 1; return render(); } return startBattle(L.orders, { mcs: L.mc.slice() }); }
+    case 'order-done': { const L = app.lineup; L.mc = L.mc || ['chaldea', 'chaldea']; if (NET()) { if (L.orders[L.p].length !== E.CFG.picks) return; netSend('act', { t: 'lineup', order: L.orders[L.p], mc: L.mc[L.p] }); L.sent = true; return render(); } if (L.p === 0) { if (app.cpu === 1) { L.orders[1] = AIX.lineup(L.teams[1], R, KITS); L.mc[1] = AIX.pickMystic ? AIX.pickMystic() : 'chaldea'; return startBattle(L.orders, { mcs: L.mc.slice() }); } L.p = 1; return render(); } return startBattle(L.orders, { mcs: L.mc.slice() }); }
     case 'mc-quick': { app.opts.mcs = (app.opts.mcs || ['chaldea', 'chaldea']).slice(); app.opts.mcs[+el.dataset.p] = el.dataset.mc; return render(); }
     case 'mc-pick': { const L = app.lineup; L.mc = L.mc || ['chaldea', 'chaldea']; L.mc[L.p] = el.dataset.mc; return render(); }
     case 'uncover': u.cover = null; return render();
